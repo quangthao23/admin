@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    <link rel="stylesheet" href="css/style.css">
+    <title>Quản Lý Bác Sĩ - PetCare Admin</title>
+
+    <style>
+        /* --- Doctor Grid Layout --- */
+        .doctor-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 24px;
+            margin-top: 24px;
+        }
+
+        /* --- Doctor Card Style --- */
+        .doctor-card {
+            background: var(--light);
+            border-radius: 20px;
+            padding: 24px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+            position: relative;
+            border: 1px solid transparent;
+        }
+        .doctor-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0,0,0,0.1);
+            border-color: var(--blue);
+        }
+
+        /* Avatar */
+        .doctor-img-box {
+            position: relative;
+            width: 100px;
+            height: 100px;
+            margin: 0 auto 15px;
+        }
+        .doctor-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 3px solid var(--grey);
+        }
+        .status-dot {
+            position: absolute;
+            bottom: 5px;
+            right: 5px;
+            width: 15px;
+            height: 15px;
+            background: #2ecc71; /* Active color */
+            border-radius: 50%;
+            border: 2px solid #fff;
+        }
+
+        /* Info */
+        .doctor-card h3 {
+            font-size: 18px;
+            color: var(--dark);
+            margin-bottom: 4px;
+            font-weight: 600;
+        }
+        .doctor-card .degree {
+            font-size: 13px;
+            color: var(--dark-grey);
+            font-style: italic;
+            margin-bottom: 8px;
+            display: block;
+        }
+        .doctor-card .specialty {
+            display: inline-block;
+            background: #e3f2fd;
+            color: #1976d2;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: 500;
+            margin-bottom: 15px;
+        }
+        
+        /* Contact Info */
+        .contact-info {
+            text-align: left;
+            margin-bottom: 20px;
+            font-size: 13px;
+            color: var(--dark-grey);
+            padding-top: 15px;
+            border-top: 1px dashed #eee;
+        }
+        .contact-info p {
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .contact-info i { color: var(--blue); }
+
+        /* Actions */
+        .doctor-actions {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+        .btn-action {
+            width: 35px;
+            height: 35px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: none;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 18px;
+        }
+        .btn-edit { background: #fff3cd; color: #ffc107; }
+        .btn-edit:hover { background: #ffc107; color: #fff; }
+        
+        .btn-delete { background: #f8d7da; color: #dc3545; }
+        .btn-delete:hover { background: #dc3545; color: #fff; }
+
+        /* --- Modal Styles --- */
+        .modal {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .modal.active { display: flex; opacity: 1; }
+        
+        .modal-content {
+            background: var(--light);
+            padding: 30px;
+            border-radius: 20px;
+            width: 700px;
+            max-width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+            transform: translateY(-20px);
+            transition: transform 0.3s;
+        }
+        .modal.active .modal-content { transform: translateY(0); }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 15px;
+        }
+        .modal-header h2 { font-size: 24px; font-weight: 600; color: var(--dark); }
+        .close-btn { font-size: 28px; cursor: pointer; color: var(--dark-grey); transition: 0.2s; }
+        .close-btn:hover { color: var(--red); }
+
+        /* Form Grid */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        .form-group { margin-bottom: 5px; }
+        .form-group.full-width { grid-column: span 2; }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            font-size: 14px;
+            color: var(--dark);
+        }
+        .form-group input, 
+        .form-group select, 
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            outline: none;
+            font-family: inherit;
+            transition: 0.3s;
+        }
+        .form-group input:focus, textarea:focus { border-color: var(--blue); }
+        .form-group textarea { resize: vertical; min-height: 100px; }
+        
+        .modal-footer {
+            margin-top: 25px;
+            display: flex;
+            justify-content: flex-end;
+            gap: 15px;
+            border-top: 1px solid #eee;
+            padding-top: 20px;
+        }
+        .btn-cancel {
+            background: var(--grey);
+            color: var(--dark);
+            padding: 10px 24px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+        
+        /* Dark mode compatibility fixes */
+        body.dark .doctor-card, 
+        body.dark .modal-content { background: var(--light); color: var(--dark); }
+        body.dark .doctor-card h3 { color: var(--dark); }
+    </style>
+</head>
+<body>
+
+    <section id="sidebar">
+        <a href="index.html" class="brand">
+            <i class='bx bxs-dog'></i>
+            <span class="text">PETCARE ADMIN</span>
+        </a>
+        <ul class="side-menu top">
+        <li><a href="index.html"><i class='bx bxs-dashboard'></i><span class="text">Dashboard</span></a></li>
+        <li><a href="services.html"><i class='bx bxs-briefcase-alt-2'></i><span class="text">Dịch Vụ</span></a></li>
+        <li  class="active"><a href="doctors.html"><i class='bx bxs-user-voice'></i><span class="text">Bác Sĩ</span></a></li>
+        <li><a href="appointments.html"><i class='bx bxs-calendar'></i><span class="text">Lịch Hẹn</span></a></li>
+        <li><a href="customers.html"><i class='bx bxs-group'></i><span class="text">Khách Hàng</span></a></li>
+        <li><a href="blogs.html"><i class='bx bxs-book-content'></i><span class="text">Blogs</span></a></li>
+        <li><a href="schedule.html"><i class='bx bxs-time-five'></i><span class="text">Lịch Làm Việc</span></a></li>
+        <li><a href="AccountManagement.html"><i class='bx bxs-user-account'></i><span class="text">Quản Lý Tài Khoản</span></a></li>
+        </ul>
+        <ul class="side-menu">
+            <li><a href="logout.html" class="logout"><i class='bx bxs-log-out-circle'></i><span class="text">Đăng Xuất</span></a></li>
+        </ul>
+    </section>
+
+    <section id="content">
+        <nav>
+            <i class='bx bx-menu'></i>
+            <a href="#" class="nav-link">Quản Lý Bác Sĩ</a>
+            <form action="#">
+                <div class="form-input">
+                    <input type="search" placeholder="Tìm kiếm tên, chuyên khoa...">
+                    <button type="submit" class="search-btn"><i class='bx bx-search'></i></button>
+                </div>
+            </form>
+            <input type="checkbox" id="switch-mode" hidden>
+            <label for="switch-mode" class="switch-mode"></label>
+            <a href="#" class="profile">
+                <img src="img/bs1.jpg" alt="Admin">
+            </a>
+        </nav>
+
+        <main>
+            <div class="head-title">
+                <div class="left">
+                    <h1>Danh Sách Bác Sĩ</h1>
+                    <ul class="breadcrumb">
+                        <li><a href="index.html">Dashboard</a></li>
+                        <li><i class='bx bx-chevron-right'></i></li>
+                        <li><a class="active" href="#">Bác Sĩ</a></li>
+                    </ul>
+                </div>
+                <button id="btnAddDoctor" class="btn-download">
+                    <i class='bx bx-plus'></i>
+                    <span class="text">Thêm Bác Sĩ</span>
+                </button>
+            </div>
+
+            <div id="doctorList" class="doctor-grid">
+                </div>
+        </main>
+    </section>
+
+    <div id="doctorModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Thêm Bác Sĩ Mới</h2>
+                <i class='bx bx-x close-btn' id="btnCloseModal"></i>
+            </div>
+            
+            <form id="doctorForm" enctype="multipart/form-data">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Họ và tên <span style="color:red">*</span></label>
+                        <input type="text" id="doc-name" name="name" required placeholder="VD: Phạm Quang Thảo">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Học vị (Degree)</label>
+                        <input type="text" id="doc-degree" name="degree" placeholder="VD: Thạc sĩ, Tiến sĩ (Ph.D)">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Chuyên khoa</label>
+                        <input type="text" id="doc-specialty" name="specialty" required placeholder="VD: Ngoại khoa, Chỉnh hình">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Số điện thoại <span style="color:red">*</span></label>
+                        <input type="text" id="doc-phone" name="phone" required placeholder="0901xxxxxx">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="doc-email" name="email" placeholder="example@petcare.vn">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Ảnh đại diện</label>
+                        <input type="file" id="doc-image" name="image" accept="image/*">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Tài khoản (Username) <span style="color:red">*</span></label>
+                        <input type="text" id="doc-username" name="username" required autocomplete="off">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Mật khẩu</label>
+                        <input type="password" id="doc-password" name="password" placeholder="Mặc định: 123456">
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label>Mô tả / Giới thiệu</label>
+                        <textarea id="doc-description" name="description" placeholder="Giới thiệu về kinh nghiệm, kỹ năng..."></textarea>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" id="btnCancel" class="btn-cancel">Hủy bỏ</button>
+                    <button type="submit" class="btn-download">Lưu thông tin</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/script.js"></script>
+    <script>
+
+        const doctorsData = [
+            {
+                id: 1,
+                name: "BS. Đào Văn Duy",
+                degree: "Thạc sĩ Thú Y (M.V.Sc)",
+                specialty: "Nội khoa & Khám tổng quát",
+                phone: "0901000001",
+                email: "duy@petcare.vn",
+                image: "img/doctors/doctor-duy.jpg"
+            },
+            {
+                id: 2,
+                name: "BS. Nguyễn Diễm Thùy",
+                degree: "Bác sĩ Thú Y (D.V.M)",
+                specialty: "Tiêm phòng & Tẩy giun",
+                phone: "0901000002",
+                email: "thuy@petcare.vn",
+                image: "img/doctors/doctor-thuy.jpg"
+            },
+            {
+                id: 5,
+                name: "BS. Phạm Quang Thảo",
+                degree: "Tiến sĩ Thú Y (Ph.D)",
+                specialty: "Phẫu thuật & Ngoại khoa",
+                phone: "0901000005",
+                email: "thao@petcare.vn",
+                image: "img/doctors/doctor-thao.jpg"
+            },
+            {
+                id: 3,
+                name: "BS. Trần Ti Na",
+                degree: "Thạc sĩ Thú Y (D.V.M)",
+                specialty: "Xét nghiệm & Chẩn đoán",
+                phone: "0901000003",
+                email: "tina@petcare.vn",
+                image: "img/doctors/doctor-tina.jpg"
+            },
+            {
+                id: 4,
+                name: "BS. Phan Thành Đức Nhân",
+                degree: "Thạc sĩ Ngoại khoa",
+                specialty: "Cấp cứu & Chẩn đoán hình ảnh",
+                phone: "0901000004",
+                email: "nhan@petcare.vn",
+                image: "img/doctors/doctor-nhan.jpg"
+            }
+        ];
+
+        // --- 2. RENDER DOCTORS TO GRID ---
+        const doctorListContainer = document.getElementById('doctorList');
+
+        function renderDoctors(data) {
+            doctorListContainer.innerHTML = ''; // Clear current list
+            data.forEach(doc => {
+                const card = `
+                    <div class="doctor-card">
+                        <div class="doctor-img-box">
+                            <img src="${doc.image}" alt="${doc.name}" onerror="this.src='assets/img/default-user.png'">
+                            <span class="status-dot"></span>
+                        </div>
+                        <h3>${doc.name}</h3>
+                        <span class="degree">${doc.degree}</span>
+                        <div class="specialty">${doc.specialty}</div>
+                        
+                        <div class="contact-info">
+                            <p><i class='bx bxs-phone'></i> ${doc.phone}</p>
+                            <p><i class='bx bxs-envelope'></i> ${doc.email}</p>
+                        </div>
+
+                        <div class="doctor-actions">
+                            <button class="btn-action btn-edit" onclick="editDoctor(${doc.id})">
+                                <i class='bx bxs-edit-alt'></i>
+                            </button>
+                            <button class="btn-action btn-delete" onclick="deleteDoctor(${doc.id})">
+                                <i class='bx bxs-trash'></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                doctorListContainer.innerHTML += card;
+            });
+        }
+
+        // --- 3. MODAL LOGIC ---
+        const modal = document.getElementById('doctorModal');
+        const btnAdd = document.getElementById('btnAddDoctor');
+        const btnClose = document.getElementById('btnCloseModal');
+        const btnCancel = document.getElementById('btnCancel');
+        const doctorForm = document.getElementById('doctorForm');
+        const modalTitle = document.getElementById('modalTitle');
+
+        function openModal(isEdit = false) {
+            modal.classList.add('active');
+            modalTitle.innerText = isEdit ? "Cập Nhật Thông Tin Bác Sĩ" : "Thêm Bác Sĩ Mới";
+        }
+
+        function closeModal() {
+            modal.classList.remove('active');
+            doctorForm.reset();
+        }
+
+        btnAdd.addEventListener('click', () => openModal(false));
+        btnClose.addEventListener('click', closeModal);
+        btnCancel.addEventListener('click', closeModal);
+
+        window.onclick = function(event) {
+            if (event.target == modal) {
+                closeModal();
+            }
+        }
+
+        // --- 4. DUMMY ACTIONS ---
+        window.editDoctor = function(id) {
+            // In real app, fetch data from API and fill form
+            const doc = doctorsData.find(d => d.id === id);
+            if(doc) {
+                document.getElementById('doc-name').value = doc.name;
+                document.getElementById('doc-degree').value = doc.degree;
+                document.getElementById('doc-specialty').value = doc.specialty;
+                document.getElementById('doc-phone').value = doc.phone;
+                document.getElementById('doc-email').value = doc.email;
+                document.getElementById('doc-username').value = "username_demo";
+                openModal(true);
+            }
+        }
+
+        window.deleteDoctor = function(id) {
+            if(confirm('Bạn có chắc chắn muốn xóa bác sĩ này không?')) {
+                alert('Đã xóa thành công (Demo)');
+                // Remove from UI for demo
+                const card = event.target.closest('.doctor-card');
+                if(card) card.remove();
+            }
+        }
+
+        // Sidebar & Darkmode logic (Global)
+        const menuBar = document.querySelector('#content nav .bx.bx-menu');
+        const sidebar = document.getElementById('sidebar');
+        if(menuBar) {
+            menuBar.addEventListener('click', function () {
+                sidebar.classList.toggle('hide');
+            });
+        }
+        
+        const switchMode = document.getElementById('switch-mode');
+        if(switchMode) {
+            switchMode.addEventListener('change', function () {
+                if(this.checked) {
+                    document.body.classList.add('dark');
+                } else {
+                    document.body.classList.remove('dark');
+                }
+            });
+        }
+
+        // Initial Render
+        document.addEventListener('DOMContentLoaded', () => {
+            renderDoctors(doctorsData);
+        });
+
+    </script>
+</body>
+</html>

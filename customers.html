@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    <link rel="stylesheet" href="css/style.css">
+    <title>Quản Lý Khách Hàng - PetCare Admin</title>
+
+    <style>
+        /* --- Page Header & Actions --- */
+        .account-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+        .add-btn {
+            background: var(--blue);
+            color: var(--light);
+            padding: 10px 20px;
+            border-radius: 20px;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 500;
+            transition: 0.3s;
+        }
+        .add-btn:hover { background: #0C5FCD; }
+
+        /* --- Filters --- */
+        .account-filters {
+            background: var(--light);
+            padding: 15px;
+            border-radius: 10px;
+            display: flex;
+            gap: 15px;
+            margin-bottom: 24px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        .search-input, .filter-select {
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            outline: none;
+            font-family: inherit;
+        }
+        .search-input { flex: 1; }
+        
+        /* --- Table Styling --- */
+        .table-wrapper {
+            background: var(--light);
+            border-radius: 10px;
+            overflow-x: auto;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 800px;
+        }
+        thead th {
+            text-align: left;
+            padding: 18px 20px;
+            border-bottom: 1px solid #eee;
+            font-weight: 600;
+            color: var(--dark);
+            background: #f9f9f9;
+        }
+        tbody td {
+            padding: 15px 20px;
+            border-bottom: 1px solid #eee;
+            color: var(--dark-grey);
+            vertical-align: middle;
+        }
+        tbody tr:hover { background: #f5f5f5; }
+        tbody tr:last-child td { border-bottom: none; }
+
+        /* Pet Info Column */
+        .pet-info { display: flex; align-items: center; gap: 10px; }
+        .pet-avatar {
+            width: 35px; height: 35px;
+            background: #eee;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 20px; color: var(--blue);
+        }
+
+        /* Service Badges */
+        .service-tag {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+        }
+        .sv-kham { background: #DBF2F2; color: #3C91E6; }
+        .sv-tiem { background: #E2F6CA; color: #5B8D26; }
+        .sv-pt { background: #FFECEC; color: #E85B5B; }
+        .sv-spa { background: #F3E5F5; color: #8E24AA; }
+
+        /* Actions */
+        .user-actions { display: flex; gap: 10px; font-size: 18px; }
+        .user-actions i { cursor: pointer; transition: 0.2s; }
+        .user-actions .bx-edit:hover { color: var(--blue); }
+        .user-actions .bx-trash:hover { color: var(--red); }
+
+        /* --- Modal --- */
+        .modal {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: none; align-items: center; justify-content: center;
+            z-index: 2000;
+        }
+        .modal.active { display: flex; }
+        .modal-content {
+            background: var(--light);
+            padding: 30px; border-radius: 15px;
+            width: 600px; max-width: 90%;
+        }
+        .modal-header { display: flex; justify-content: space-between; margin-bottom: 20px; }
+        .modal-header h2 { font-size: 20px; color: var(--dark); }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .form-group label { display: block; margin-bottom: 5px; font-size: 13px; font-weight: 500; color: var(--dark); }
+        .form-group input, .form-group select {
+            width: 100%; padding: 10px; border: 1px solid #ddd;
+            border-radius: 5px; outline: none;
+        }
+        .modal-footer { margin-top: 20px; display: flex; justify-content: flex-end; gap: 10px; }
+        .btn-cancel { background: #eee; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; }
+        .btn-save { background: var(--blue); color: #fff; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; }
+
+        /* Dark Mode Fixes */
+        body.dark .account-filters, body.dark .table-wrapper, body.dark .modal-content, body.dark thead th {
+            background: var(--light); color: var(--dark);
+        }
+        body.dark thead th { background: #0c0c1e; }
+        body.dark tbody tr:hover { background: #0c0c1e; }
+        body.dark input, body.dark select { background: transparent; color: var(--dark); border-color: #555; }
+    </style>
+</head>
+<body>
+
+    <section id="sidebar">
+        <a href="index.html" class="brand">
+            <i class='bx bxs-dog'></i>
+            <span class="text">PETCARE ADMIN</span>
+        </a>
+        <ul class="side-menu top">
+             <li><a href="index.html"><i class='bx bxs-dashboard'></i><span class="text">Dashboard</span></a></li>
+            <li><a href="services.html"><i class='bx bxs-briefcase-alt-2'></i><span class="text">Dịch Vụ</span></a></li>
+            <li><a href="doctors.html"><i class='bx bxs-user-voice'></i><span class="text">Bác Sĩ</span></a></li>
+            <li><a href="appointments.html"><i class='bx bxs-calendar'></i><span class="text">Lịch Hẹn</span></a></li>
+            <li class="active" ><a href="customers.html"><i class='bx bxs-group'></i><span class="text">Khách Hàng</span></a></li>
+            <li><a href="blogs.html"><i class='bx bxs-book-content'></i><span class="text">Blogs</span></a></li>
+            <li><a href="schedule.html"><i class='bx bxs-time-five'></i><span class="text">Lịch Làm Việc</span></a></li>
+            <li><a href="AccountManagement.html"><i class='bx bxs-user-account'></i><span class="text">Quản Lý Tài Khoản</span></a></li>
+        </ul>
+        <ul class="side-menu">
+            <li><a href="logout.html" class="logout"><i class='bx bxs-log-out-circle'></i><span class="text">Đăng Xuất</span></a></li>
+        </ul>
+    </section>
+
+    <section id="content">
+        <nav>
+            <i class='bx bx-menu'></i>
+            <a href="#" class="nav-link">Quản Lý Khách Hàng</a>
+            <form action="#">
+                <div class="form-input">
+                    <input type="search" placeholder="Tìm kiếm...">
+                    <button type="submit" class="search-btn"><i class='bx bx-search'></i></button>
+                </div>
+            </form>
+            <input type="checkbox" id="switch-mode" hidden>
+            <label for="switch-mode" class="switch-mode"></label>
+            <a href="#" class="profile">
+                <img src="img/bs1.jpg" alt="Admin">
+            </a>
+        </nav>
+
+        <main>
+            <div class="account-header">
+                <div>
+                    <h1>Danh Sách Khách Hàng</h1>
+                    <p style="color: var(--dark-grey); margin-top: 5px;">Quản lý hồ sơ khám bệnh và thông tin thú cưng</p>
+                </div>
+                <button class="add-btn" id="btnAdd">
+                    <i class='bx bx-plus'></i>
+                    Tiếp Nhận Mới
+                </button>
+            </div>
+
+            <div class="account-filters">
+                <input type="text" class="search-input" id="searchInput" placeholder="Tìm tên khách, thú cưng hoặc SĐT...">
+                <select class="filter-select" id="filterService">
+                    <option value="">-- Tất cả dịch vụ --</option>
+                    <option value="Khám Tổng Quát">Khám Tổng Quát</option>
+                    <option value="Tiêm Phòng">Tiêm Phòng</option>
+                    <option value="Phẫu Thuật">Phẫu Thuật</option>
+                    <option value="Cắt Tỉa Lông">Spa / Grooming</option>
+                </select>
+            </div>
+
+            <div class="table-wrapper">
+                <table id="customerTable">
+                    <thead>
+                        <tr>
+                            <th>KHÁCH HÀNG</th>
+                            <th>THÚ CƯNG</th>
+                            <th>BÁC SĨ</th>
+                            <th>DỊCH VỤ</th>
+                            <th>NGÀY KHÁM</th>
+                            <th style="text-align: center;">HÀNH ĐỘNG</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        </tbody>
+                </table>
+            </div>
+        </main>
+    </section>
+
+    <div id="vetModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Tiếp Nhận Ca Mới</h2>
+                <i class='bx bx-x' id="btnClose" style="font-size: 24px; cursor: pointer;"></i>
+            </div>
+            <form id="vetForm">
+                <div class="form-group" style="margin-bottom: 15px;">
+                    <label>Tên Khách Hàng</label>
+                    <input type="text" id="inpCustomer" required placeholder="VD: Nguyễn Văn A">
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Tên Thú Cưng</label>
+                        <input type="text" id="inpPetName" required placeholder="VD: Milo">
+                    </div>
+                    <div class="form-group">
+                        <label>Loại</label>
+                        <select id="inpPetType">
+                            <option value="dog">Chó</option>
+                            <option value="cat">Mèo</option>
+                        </select>
+                    </div>
+                </div>
+                <br>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Bác Sĩ Phụ Trách</label>
+                        <select id="inpDoctor">
+                            <option value="BS. Đào Văn Duy">BS. Đào Văn Duy</option>
+                            <option value="BS. Nguyễn Diễm Thùy">BS. Nguyễn Diễm Thùy</option>
+                            <option value="BS. Phạm Quang Thảo">BS. Phạm Quang Thảo</option>
+                            <option value="BS. Trần Ti Na">BS. Trần Ti Na</option>
+                            <option value="BS. Lê Minh Nhân">BS. Lê Minh Nhân</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Dịch Vụ</label>
+                        <select id="inpService">
+                            <option value="Khám Tổng Quát">Khám Tổng Quát</option>
+                            <option value="Tiêm Phòng">Tiêm Phòng</option>
+                            <option value="Phẫu Thuật">Phẫu Thuật</option>
+                            <option value="Cắt Tỉa Lông">Cắt Tỉa Lông</option>
+                        </select>
+                    </div>
+                </div>
+                <br>
+                <div class="form-group">
+                    <label>Ngày Khám</label>
+                    <input type="date" id="inpDate" required>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" id="btnCancel" class="btn-cancel">Hủy</button>
+                    <button type="submit" class="btn-save">Lưu Thông Tin</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/script.js"></script>
+    <script>
+        // --- 1. MOCK DATA ---
+        let customersData = [
+            { id: 1, name: "Nguyễn Văn A", pet: "Milo", type: "dog", doctor: "BS. Đào Văn Duy", service: "Khám Tổng Quát", date: "2025-11-23" },
+            { id: 2, name: "Lê Thị C", pet: "Luna", type: "cat", doctor: "BS. Nguyễn Diễm Thùy", service: "Tiêm Phòng", date: "2025-11-23" },
+            { id: 3, name: "Hoàng Văn E", pet: "Max", type: "dog", doctor: "BS. Phạm Quang Thảo", service: "Phẫu Thuật", date: "2025-11-24" },
+            { id: 4, name: "Phan Văn H", pet: "Bella", type: "cat", doctor: "BS. Trần Ti Na", service: "Cắt Tỉa Lông", date: "2025-11-22" }
+        ];
+
+        const tableBody = document.getElementById('tableBody');
+
+        // --- 2. RENDER FUNCTIONS ---
+        function getServiceClass(svName) {
+            if(svName.includes('Khám')) return 'sv-kham';
+            if(svName.includes('Tiêm')) return 'sv-tiem';
+            if(svName.includes('Phẫu')) return 'sv-pt';
+            return 'sv-spa';
+        }
+
+        function formatDate(dateString) {
+            const [year, month, day] = dateString.split('-');
+            return `${day}-${month}-${year}`;
+        }
+
+        function renderTable(data) {
+            tableBody.innerHTML = '';
+            data.forEach(item => {
+                const icon = item.type === 'dog' ? 'bxs-dog' : 'bxs-cat';
+                const svClass = getServiceClass(item.service);
+                const row = `
+                    <tr>
+                        <td style="font-weight: 600;">${item.name}</td>
+                        <td>
+                            <div class="pet-info">
+                                <div class="pet-avatar"><i class='bx ${icon}'></i></div>
+                                <span>${item.pet}</span>
+                            </div>
+                        </td>
+                        <td>${item.doctor}</td>
+                        <td><span class="service-tag ${svClass}">${item.service}</span></td>
+                        <td>${formatDate(item.date)}</td>
+                        <td>
+                            <div class="user-actions" style="justify-content: center;">
+                                <i class='bx bx-edit' onclick="editItem(${item.id})"></i>
+                                <i class='bx bx-trash' onclick="deleteItem(${item.id})"></i>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                tableBody.innerHTML += row;
+            });
+        }
+
+        // --- 3. FILTER LOGIC ---
+        const searchInput = document.getElementById('searchInput');
+        const filterService = document.getElementById('filterService');
+
+        function filterData() {
+            const term = searchInput.value.toLowerCase();
+            const service = filterService.value;
+
+            const filtered = customersData.filter(item => {
+                const matchTerm = item.name.toLowerCase().includes(term) || item.pet.toLowerCase().includes(term);
+                const matchService = service === "" || item.service === service;
+                return matchTerm && matchService;
+            });
+            renderTable(filtered);
+        }
+
+        searchInput.addEventListener('input', filterData);
+        filterService.addEventListener('change', filterData);
+
+        // --- 4. MODAL LOGIC ---
+        const modal = document.getElementById('vetModal');
+        const form = document.getElementById('vetForm');
+        let editId = null;
+
+        document.getElementById('btnAdd').onclick = () => {
+            editId = null;
+            document.getElementById('modalTitle').innerText = "Tiếp Nhận Ca Mới";
+            form.reset();
+            document.getElementById('inpDate').valueAsDate = new Date();
+            modal.classList.add('active');
+        };
+
+        document.getElementById('btnClose').onclick = () => modal.classList.remove('active');
+        document.getElementById('btnCancel').onclick = () => modal.classList.remove('active');
+
+        form.onsubmit = (e) => {
+            e.preventDefault();
+            const newItem = {
+                id: editId ? editId : Date.now(),
+                name: document.getElementById('inpCustomer').value,
+                pet: document.getElementById('inpPetName').value,
+                type: document.getElementById('inpPetType').value,
+                doctor: document.getElementById('inpDoctor').value,
+                service: document.getElementById('inpService').value,
+                date: document.getElementById('inpDate').value
+            };
+
+            if (editId) {
+                const index = customersData.findIndex(x => x.id === editId);
+                customersData[index] = newItem;
+            } else {
+                customersData.unshift(newItem); // Add to top
+            }
+
+            modal.classList.remove('active');
+            filterData(); // Re-render
+        };
+
+        // --- 5. ACTION FUNCTIONS ---
+        window.deleteItem = (id) => {
+            if(confirm("Bạn có chắc muốn xóa hồ sơ này?")) {
+                customersData = customersData.filter(x => x.id !== id);
+                filterData();
+            }
+        };
+
+        window.editItem = (id) => {
+            const item = customersData.find(x => x.id === id);
+            if(item) {
+                editId = id;
+                document.getElementById('modalTitle').innerText = "Cập Nhật Hồ Sơ";
+                document.getElementById('inpCustomer').value = item.name;
+                document.getElementById('inpPetName').value = item.pet;
+                document.getElementById('inpPetType').value = item.type;
+                document.getElementById('inpDoctor').value = item.doctor;
+                document.getElementById('inpService').value = item.service;
+                document.getElementById('inpDate').value = item.date;
+                modal.classList.add('active');
+            }
+        };
+
+        // --- 6. INIT ---
+        // Sidebar Toggle
+        const menuBar = document.querySelector('#content nav .bx.bx-menu');
+        const sidebar = document.getElementById('sidebar');
+        if(menuBar) menuBar.addEventListener('click', () => sidebar.classList.toggle('hide'));
+
+        // Dark Mode
+        const switchMode = document.getElementById('switch-mode');
+        if(switchMode) {
+            switchMode.addEventListener('change', function () {
+                document.body.classList.toggle('dark', this.checked);
+            });
+        }
+
+        renderTable(customersData);
+    </script>
+</body>
+</html>

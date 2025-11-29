@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    <link rel="stylesheet" href="css/style.css">
+    <title>Dịch Vụ - Quản Lý Phòng Khám PetCare</title>
+    <style>
+        /* CSS riêng cho ảnh dịch vụ nhỏ trong bảng */
+        .service-img-preview {
+            width: 40px;
+            height: 40px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-right: 12px;
+            border: 1px solid #eee;
+        }
+        .service-name-container {
+            display: flex;
+            align-items: center;
+        }
+    </style>
+</head>
+<body>
+
+<section id="sidebar">
+    <a href="index.html" class="brand">
+        <i class='bx bxs-dog'></i>
+        <span class="text">PETCARE ADMIN</span>
+    </a>
+    <ul class="side-menu top">
+        <li><a href="index.html"><i class='bx bxs-dashboard'></i><span class="text">Dashboard</span></a></li>
+        <li class="active"><a href="services.html"><i class='bx bxs-briefcase-alt-2'></i><span class="text">Dịch Vụ</span></a></li>
+        <li><a href="doctors.html"><i class='bx bxs-user-voice'></i><span class="text">Bác Sĩ</span></a></li>
+        <li><a href="appointments.html"><i class='bx bxs-calendar'></i><span class="text">Lịch Hẹn</span></a></li>
+        <li><a href="customers.html"><i class='bx bxs-group'></i><span class="text">Khách Hàng</span></a></li>
+        <li><a href="blogs.html"><i class='bx bxs-book-content'></i><span class="text">Blogs</span></a></li>
+        <li><a href="schedule.html"><i class='bx bxs-time-five'></i><span class="text">Lịch Làm Việc</span></a></li>
+        <li><a href="AccountManagement.html"><i class='bx bxs-user-account'></i><span class="text">Quản Lý Tài Khoản</span></a></li>
+    </ul>
+    <ul class="side-menu">
+        <li><a href="logout.html" class="logout"><i class='bx bxs-log-out-circle'></i><span class="text">Đăng Xuất</span></a></li>
+    </ul>
+</section>
+
+<section id="content">
+    <nav>
+        <i class='bx bx-menu'></i>
+        <a href="#" class="nav-link">Quản Lý Dịch Vụ</a>
+        <form action="#">
+            <div class="form-input">
+                <input type="search" placeholder="Tìm kiếm dịch vụ...">
+                <button type="submit" class="search-btn"><i class='bx bx-search'></i></button>
+            </div>
+        </form>
+        <input type="checkbox" id="switch-mode" hidden>
+        <a href="#" class="profile">
+            <img src="img/bs1.jpg" alt="Admin">
+        </a>
+    </nav>
+
+    <main>
+        <div class="head-title">
+            <div class="left">
+                <h1>Danh Sách Dịch Vụ</h1>
+                <ul class="breadcrumb">
+                    <li><a href="index.html">Bảng Điều Khiển</a></li>
+                    <li><i class='bx bx-chevron-right'></i></li>
+                    <li><a class="active" href="#">Dịch Vụ</a></li>
+                </ul>
+            </div>
+            <button class="btn-download" id="openAddModal">
+                <i class='bx bx-plus'></i>
+                <span class="text">Thêm Dịch Vụ</span>
+            </button>
+        </div>
+
+        <ul class="box-info">
+            <li>
+                <i class='bx bxs-briefcase-alt-2'></i>
+                <span class="text">
+                    <h3 id="totalServices">6</h3>
+                    <p>Tổng Dịch Vụ</p>
+                </span>
+            </li>
+            <li>
+                <i class='bx bxs-dollar-circle'></i>
+                <span class="text">
+                    <h3 id="totalServiceRevenue">15.2M</h3>
+                    <p>Doanh Thu Dịch Vụ</p>
+                </span>
+            </li>
+            <li>
+                <i class='bx bxs-bar-chart-alt-2'></i>
+                <span class="text">
+                    <h3 id="avgServicePrice">450k</h3>
+                    <p>Giá Trung Bình</p>
+                </span>
+            </li>
+        </ul>
+
+        <div class="table-data">
+            <div class="order">
+                <div class="head">
+                    <h3>Tất Cả Dịch Vụ</h3>
+                    <i class='bx bx-search'></i>
+                    <i class='bx bx-filter'></i>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Tên Dịch Vụ</th>
+                            <th>Giá (VNĐ)</th>
+                            <th>Mô Tả Ngắn</th>
+                            <th>Hành Động</th>
+                        </tr>
+                    </thead>
+                    <tbody id="serviceTable">
+                        <tr>
+                            <td>1</td>
+                            <td>
+                                <div class="service-name-container">
+                                    <img src="img/service/service1.png" class="service-img-preview" alt="img" onerror="this.src='img/bs1.jpg'">
+                                    <span>Khám tổng quát</span>
+                                </div>
+                            </td>
+                            <td>150.000</td>
+                            <td>Khám sức khỏe định kỳ</td>
+                            <td>
+                                <button class="status process" style="border:none; cursor:pointer;" title="Sửa" onclick="editService(this)"><i class='bx bx-edit'></i></button>
+                                <button class="status pending" style="border:none; cursor:pointer; background: #DB504A;" title="Xóa" onclick="deleteService(this)"><i class='bx bx-trash'></i></button>
+                            </td>
+                            <td style="display:none;" class="full-desc">Khám tổng quát, xét nghiệm cơ bản, tư vấn dinh dưỡng.</td>
+                        </tr>
+                        <tr>
+                            <td>2</td>
+                            <td>
+                                <div class="service-name-container">
+                                    <img src="img/service/service2.png" class="service-img-preview" alt="img" onerror="this.src='img/bs1.jpg'">
+                                    <span>Tiêm phòng</span>
+                                </div>
+                            </td>
+                            <td>200.000</td>
+                            <td>Vaccine & phòng bệnh</td>
+                            <td>
+                                <button class="status process" style="border:none; cursor:pointer;" onclick="editService(this)"><i class='bx bx-edit'></i></button>
+                                <button class="status pending" style="border:none; cursor:pointer; background: #DB504A;" onclick="deleteService(this)"><i class='bx bx-trash'></i></button>
+                            </td>
+                            <td style="display:none;" class="full-desc">Tiêm phòng định kỳ, phác đồ tiêm an toàn.</td>
+                        </tr>
+                        <tr>
+                            <td>3</td>
+                            <td>
+                                <div class="service-name-container">
+                                    <img src="img/service/service3.png" class="service-img-preview" alt="img" onerror="this.src='img/bs1.jpg'">
+                                    <span>Phẫu thuật</span>
+                                </div>
+                            </td>
+                            <td>1.500.000</td>
+                            <td>Sát trùng & vô trùng</td>
+                            <td>
+                                <button class="status process" style="border:none; cursor:pointer;" onclick="editService(this)"><i class='bx bx-edit'></i></button>
+                                <button class="status pending" style="border:none; cursor:pointer; background: #DB504A;" onclick="deleteService(this)"><i class='bx bx-trash'></i></button>
+                            </td>
+                            <td style="display:none;" class="full-desc">Phẫu thuật tiểu phẫu và đại phẫu, chăm sóc hậu phẫu.</td>
+                        </tr>
+                        <tr>
+                            <td>4</td>
+                            <td>
+                                <div class="service-name-container">
+                                    <img src="img/service/service4.png" class="service-img-preview" alt="img" onerror="this.src='img/bs1.jpg'">
+                                    <span>Chẩn đoán hình ảnh</span>
+                                </div>
+                            </td>
+                            <td>500.000</td>
+                            <td>X-Quang & Siêu âm</td>
+                            <td>
+                                <button class="status process" style="border:none; cursor:pointer;" onclick="editService(this)"><i class='bx bx-edit'></i></button>
+                                <button class="status pending" style="border:none; cursor:pointer; background: #DB504A;" onclick="deleteService(this)"><i class='bx bx-trash'></i></button>
+                            </td>
+                            <td style="display:none;" class="full-desc">Chẩn đoán hình ảnh tiên tiến với X-Quang và Siêu âm.</td>
+                        </tr>
+                        <tr>
+                            <td>5</td>
+                            <td>
+                                <div class="service-name-container">
+                                    <img src="img/service/service5.png" class="service-img-preview" alt="img" onerror="this.src='img/bs1.jpg'">
+                                    <span>Spa & Grooming</span>
+                                </div>
+                            </td>
+                            <td>350.000</td>
+                            <td>Chăm sóc & làm đẹp</td>
+                            <td>
+                                <button class="status process" style="border:none; cursor:pointer;" onclick="editService(this)"><i class='bx bx-edit'></i></button>
+                                <button class="status pending" style="border:none; cursor:pointer; background: #DB504A;" onclick="deleteService(this)"><i class='bx bx-trash'></i></button>
+                            </td>
+                            <td style="display:none;" class="full-desc">Dịch vụ tắm, cắt tỉa lông, chăm sóc móng chuyên nghiệp.</td>
+                        </tr>
+                        <tr>
+                            <td>6</td>
+                            <td>
+                                <div class="service-name-container">
+                                    <img src="img/service/service6.png" class="service-img-preview" alt="img" onerror="this.src='img/bs1.jpg'">
+                                    <span>Pet Hotel</span>
+                                </div>
+                            </td>
+                            <td>250.000</td>
+                            <td>Lưu trú thú cưng</td>
+                            <td>
+                                <button class="status process" style="border:none; cursor:pointer;" onclick="editService(this)"><i class='bx bx-edit'></i></button>
+                                <button class="status pending" style="border:none; cursor:pointer; background: #DB504A;" onclick="deleteService(this)"><i class='bx bx-trash'></i></button>
+                            </td>
+                            <td style="display:none;" class="full-desc">Hệ thống phòng lưu trú cao cấp, sạch sẽ.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</section>
+
+<div id="addModal" class="modal hidden" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 2000; display: none; align-items: center; justify-content: center;">
+    <div class="modal-content" style="background: var(--light); padding: 24px; border-radius: 20px; width: 500px; max-width: 90%;">
+        <div class="modal-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <h2 id="modalTitle" style="font-size: 24px; font-weight: 600;">Thêm Dịch Vụ Mới</h2>
+            <button id="closeAddModal" style="background: none; border: none; font-size: 24px; cursor: pointer;"><i class='bx bx-x'></i></button>
+        </div>
+
+        <input type="hidden" id="editIndex">
+
+        <div style="margin-bottom: 15px;">
+            <label style="display: block; margin-bottom: 5px; font-weight: 500;">Tên dịch vụ (Name): <span style="color: red;">*</span></label>
+            <input type="text" id="serviceName" placeholder="Nhập tên dịch vụ" style="width: 100%; padding: 10px; border-radius: 10px; border: 1px solid #ddd; outline: none;">
+        </div>
+
+        <div style="margin-bottom: 15px;">
+            <label style="display: block; margin-bottom: 5px; font-weight: 500;">Link Hình ảnh (Image URL): <span style="color: red;">*</span></label>
+            <input type="text" id="serviceImage" placeholder="assets/img/service/..." value="assets/img/service/default.png" style="width: 100%; padding: 10px; border-radius: 10px; border: 1px solid #ddd; outline: none;">
+        </div>
+
+        <div style="margin-bottom: 15px;">
+            <label style="display: block; margin-bottom: 5px; font-weight: 500;">Giá (Price): <span style="color: red;">*</span></label>
+            <input type="number" id="servicePrice" placeholder="Nhập giá (VNĐ)" style="width: 100%; padding: 10px; border-radius: 10px; border: 1px solid #ddd; outline: none;">
+        </div>
+
+        <div style="margin-bottom: 15px;">
+            <label style="display: block; margin-bottom: 5px; font-weight: 500;">Mô tả ngắn (Short Description):</label>
+            <input type="text" id="serviceShortDesc" placeholder="Mô tả ngắn hiển thị trên danh sách" style="width: 100%; padding: 10px; border-radius: 10px; border: 1px solid #ddd; outline: none;">
+        </div>
+
+        <div style="margin-bottom: 20px;">
+            <label style="display: block; margin-bottom: 5px; font-weight: 500;">Chi tiết dịch vụ (Full Description):</label>
+            <textarea id="serviceDescription" rows="4" placeholder="Mô tả chi tiết..." style="width: 100%; padding: 10px; border-radius: 10px; border: 1px solid #ddd; outline: none; resize: none; font-family: inherit;"></textarea>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; gap: 10px;">
+            <button id="cancelModal" style="padding: 10px 20px; border-radius: 10px; border: 1px solid #ddd; background: transparent; cursor: pointer;">Hủy</button>
+            <button id="saveService" style="padding: 10px 20px; border-radius: 10px; border: none; background: #3C91E6; color: #fff; cursor: pointer;">Lưu Dịch Vụ</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // --- 1. Sidebar & Interface Logic (From Index) ---
+    const menuBar = document.querySelector('#content nav .bx.bx-menu');
+    const sidebar = document.getElementById('sidebar');
+
+    menuBar.addEventListener('click', function () {
+        sidebar.classList.toggle('hide');
+    });
+
+    const switchMode = document.getElementById('switch-mode');
+    if (switchMode) {
+        switchMode.addEventListener('change', function () {
+            if(this.checked) {
+                document.body.classList.add('dark');
+            } else {
+                document.body.classList.remove('dark');
+            }
+        });
+    }
+
+    const allSideMenu = document.querySelectorAll('#sidebar .side-menu.top li a');
+    allSideMenu.forEach(item=> {
+        const li = item.parentElement;
+        item.addEventListener('click', function () {
+            allSideMenu.forEach(i=> {
+                i.parentElement.classList.remove('active');
+            })
+            li.classList.add('active');
+        })
+    });
+
+    // --- 2. Modal Logic ---
+    const modal = document.getElementById('addModal');
+    const openBtn = document.getElementById('openAddModal');
+    const closeBtn = document.getElementById('closeAddModal');
+    const cancelBtn = document.getElementById('cancelModal');
+    const saveBtn = document.getElementById('saveService');
+
+    function openModal(isEdit = false) {
+        modal.style.display = 'flex';
+        if(!isEdit) {
+            document.getElementById('modalTitle').textContent = 'Thêm Dịch Vụ Mới';
+            clearForm();
+        } else {
+            document.getElementById('modalTitle').textContent = 'Chỉnh Sửa Dịch Vụ';
+        }
+    }
+
+    function closeModalFunc() {
+        modal.style.display = 'none';
+    }
+
+    openBtn.addEventListener('click', () => openModal(false));
+    closeBtn.addEventListener('click', closeModalFunc);
+    cancelBtn.addEventListener('click', closeModalFunc);
+    
+    // Close when clicking outside
+    modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModalFunc();
+    });
+
+    // --- 3. CRUD Logic (Simulation) ---
+    function editService(btn) {
+        const row = btn.closest('tr');
+        const cells = row.cells;
+        const index = row.rowIndex; // Get index
+
+        // Get data from row
+        const name = cells[1].querySelector('span').textContent;
+        const image = cells[1].querySelector('img').getAttribute('src');
+        const priceStr = cells[2].textContent.replace(/\./g, ''); // Remove dots to get number
+        const shortDesc = cells[3].textContent;
+        const fullDesc = row.querySelector('.full-desc').textContent;
+
+        // Fill form
+        document.getElementById('editIndex').value = index;
+        document.getElementById('serviceName').value = name;
+        document.getElementById('serviceImage').value = image;
+        document.getElementById('servicePrice').value = priceStr;
+        document.getElementById('serviceShortDesc').value = shortDesc;
+        document.getElementById('serviceDescription').value = fullDesc;
+
+        openModal(true);
+    }
+
+    function deleteService(btn) {
+        if(confirm('Bạn có chắc chắn muốn xóa dịch vụ này?')) {
+            const row = btn.closest('tr');
+            row.remove();
+            updateStats();
+        }
+    }
+
+    saveBtn.addEventListener('click', function() {
+        const name = document.getElementById('serviceName').value;
+        const image = document.getElementById('serviceImage').value;
+        const price = document.getElementById('servicePrice').value;
+        const shortDesc = document.getElementById('serviceShortDesc').value;
+        const fullDesc = document.getElementById('serviceDescription').value;
+        const editIndex = document.getElementById('editIndex').value;
+
+        if (!name || !price) {
+            alert('Vui lòng điền tên và giá dịch vụ!');
+            return;
+        }
+
+        // Format price for display
+        const formattedPrice = new Intl.NumberFormat('vi-VN').format(price);
+
+        if (editIndex) {
+            // Edit existing row
+            const table = document.getElementById('serviceTable');
+            const row = table.rows[editIndex - 1]; // Adjustment for array index vs row index
+            
+            const nameContainer = row.cells[1].querySelector('.service-name-container');
+            nameContainer.querySelector('img').src = image;
+            nameContainer.querySelector('span').textContent = name;
+            
+            row.cells[2].textContent = formattedPrice;
+            row.cells[3].textContent = shortDesc;
+            row.querySelector('.full-desc').textContent = fullDesc;
+
+        } else {
+            // Add new row (Simulation)
+            const table = document.getElementById('serviceTable');
+            const newRow = table.insertRow();
+            const id = table.rows.length;
+            
+            newRow.innerHTML = `
+                <td>${id}</td>
+                <td>
+                    <div class="service-name-container">
+                        <img src="${image}" class="service-img-preview" alt="img" onerror="this.src='img/bs1.jpg'">
+                        <span>${name}</span>
+                    </div>
+                </td>
+                <td>${formattedPrice}</td>
+                <td>${shortDesc}</td>
+                <td>
+                    <button class="status process" style="border:none; cursor:pointer;" onclick="editService(this)"><i class='bx bx-edit'></i></button>
+                    <button class="status pending" style="border:none; cursor:pointer; background: #DB504A;" onclick="deleteService(this)"><i class='bx bx-trash'></i></button>
+                </td>
+                <td style="display:none;" class="full-desc">${fullDesc}</td>
+            `;
+        }
+
+        closeModalFunc();
+        updateStats();
+    });
+
+    function clearForm() {
+        document.getElementById('editIndex').value = '';
+        document.getElementById('serviceName').value = '';
+        document.getElementById('serviceImage').value = 'assets/img/service/default.png';
+        document.getElementById('servicePrice').value = '';
+        document.getElementById('serviceShortDesc').value = '';
+        document.getElementById('serviceDescription').value = '';
+    }
+
+    function updateStats() {
+        const table = document.getElementById('serviceTable');
+        document.getElementById('totalServices').textContent = table.rows.length;
+    }
+
+    console.log('Service Page Loaded');
+</script>
+</body>
+</html>

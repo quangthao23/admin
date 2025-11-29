@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href='https://unpkg.com/boxicons@2.0.9/css/boxicons.min.css' rel='stylesheet'>
+    <link rel="stylesheet" href="css/style.css">
+    <title>Lịch Hẹn - Quản Lý Phòng Khám</title>
+</head>
+<body>
+
+<section id="sidebar">
+    <a href="index.html" class="brand">
+        <i class='bx bxs-dog'></i>
+        <span class="text">PETCARE ADMIN</span>
+    </a>
+    <ul class="side-menu top">
+        <li><a href="index.html"><i class='bx bxs-dashboard'></i><span class="text">Dashboard</span></a></li>
+        <li><a href="services.html"><i class='bx bxs-briefcase-alt-2'></i><span class="text">Dịch Vụ</span></a></li>
+        <li><a href="doctors.html"><i class='bx bxs-user-voice'></i><span class="text">Bác Sĩ</span></a></li>
+        <li class="active"><a href="appointments.html"><i class='bx bxs-calendar'></i><span class="text">Lịch Hẹn</span></a></li>
+        <li><a href="customers.html"><i class='bx bxs-group'></i><span class="text">Khách Hàng</span></a></li>
+        <li><a href="blogs.html"><i class='bx bxs-book-content'></i><span class="text">Blogs</span></a></li>
+        <li><a href="schedule.html"><i class='bx bxs-time-five'></i><span class="text">Lịch Làm Việc</span></a></li>
+        <li><a href="AccountManagement.html"><i class='bx bxs-user-account'></i><span class="text">Quản Lý Tài Khoản</span></a></li>
+    </ul>
+    <ul class="side-menu">
+            <li><a href="logout.html" class="logout"><i class='bx bxs-log-out-circle'></i><span class="text">Đăng Xuất</span></a></li>
+        </ul>
+</section>
+
+<section id="content">
+    <nav>
+        <i class='bx bx-menu'></i>
+        <a class="nav-link">Quản Lý Lịch Hẹn</a>
+        <form action="#">
+            <div class="form-input">
+                <input type="search" placeholder="Tìm kiếm theo tên, SĐT...">
+                <button type="submit" class="search-btn"><i class='bx bx-search'></i></button>
+            </div>
+        </form>
+        <input type="checkbox" id="switch-mode" hidden>
+        <a href="#" class="profile">
+            <img src="assets/img/doctors/doctor-thao.jpg" alt="Admin">
+        </a>
+    </nav>
+
+    <main>
+        <div class="head-title">
+            <div class="left">
+                <h1>Quản Lý Lịch Hẹn</h1>
+                <ul class="breadcrumb">
+                    <li><a href="index.html">Bảng Điều Khiển</a></li>
+                    <li><i class='bx bx-chevron-right'></i></li>
+                    <li><a class="active" href="#">Lịch Hẹn</a></li>
+                </ul>
+            </div>
+            <button class="btn-add" id="openAddModal">
+                <i class='bx bx-plus'></i> Thêm Lịch Hẹn
+            </button>
+        </div>
+
+        <ul class="box-info">
+            <li>
+                <i class='bx bxs-calendar-check'></i>
+                <span class="text">
+                    <h3 id="totalAppointments">120</h3>
+                    <p>Tổng Lịch Hẹn</p>
+                </span>
+            </li>
+            <li>
+                <i class='bx bxs-calendar'></i>
+                <span class="text">
+                    <h3 id="todayAppointments">5</h3>
+                    <p>Lịch Hẹn Hôm Nay</p>
+                </span>
+            </li>
+            <li>
+                <i class='bx bxs-time-five'></i>
+                <span class="text">
+                    <h3 id="pendingAppointments">12</h3>
+                    <p>Đang Chờ Xác Nhận</p>
+                </span>
+            </li>
+            <li>
+                <i class='bx bxs-check-circle'></i>
+                <span class="text">
+                    <h3 id="completedAppointments">98</h3>
+                    <p>Đã Hoàn Thành</p>
+                </span>
+            </li>
+        </ul>
+
+        <div class="filter-section">
+            <div class="filter-group">
+                <label>Trạng thái:</label>
+                <select id="filterStatus" class="filter-select">
+                    <option value="all">Tất cả</option>
+                    <option value="pending">Chờ xác nhận</option>
+                    <option value="confirmed">Đã xác nhận</option>
+                    <option value="completed">Hoàn thành</option>
+                    <option value="cancelled">Đã hủy</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label>Ngày:</label>
+                <input type="date" id="filterDateInput" class="filter-select">
+            </div>
+
+            <div class="filter-group">
+                <label>Bác sĩ:</label>
+                <select id="filterDoctor" class="filter-select">
+                    <option value="all">Tất cả</option>
+                    <option value="1">BS. Đào Văn Duy</option>
+                    <option value="2">BS. Nguyễn Diễm Thùy</option>
+                    <option value="3">BS. Trần Ti Na</option>
+                    <option value="4">BS. Phan Thành Đức Nhân</option>
+                    <option value="5">BS. Phạm Quang Thảo</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="table-data">
+            <div class="order">
+                <div class="head">
+                    <h3>Danh Sách Lịch Hẹn</h3>
+                    <div class="head-actions">
+                        <i class='bx bx-search'></i>
+                        <i class='bx bx-filter'></i>
+                    </div>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Khách Hàng</th>
+                            <th>SĐT</th>
+                            <th>Thú Cưng</th>
+                            <th>Bác Sĩ</th>
+                            <th>Dịch Vụ</th>
+                            <th>Ngày Giờ</th>
+                            <th>Trạng Thái</th>
+                            <th>Hành Động</th>
+                        </tr>
+                    </thead>
+                    <tbody id="appointmentsTable">
+                        <tr>
+                            <td>Nguyễn Văn A</td>
+                            <td>0905123456</td>
+                            <td>Milo (Chó)</td>
+                            <td>BS. Đào Văn Duy</td>
+                            <td>Khám tổng quát</td>
+                            <td>2025-11-29<br>09:00</td>
+                            <td><span class="status confirmed">Đã Xác Nhận</span></td>
+                            <td>
+                                <button class="view-btn" title="Chi tiết"><i class='bx bx-show'></i></button>
+                                <button class="edit-btn" title="Chỉnh sửa"><i class='bx bx-edit'></i></button>
+                                <button class="delete-btn" title="Xóa"><i class='bx bx-trash'></i></button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>Lê Thị C</td>
+                            <td>0912345678</td>
+                            <td>Luna (Mèo)</td>
+                            <td>BS. Nguyễn Diễm Thùy</td>
+                            <td>Tiêm phòng</td>
+                            <td>2025-11-29<br>10:30</td>
+                            <td><span class="status pending">Chờ Xác Nhận</span></td>
+                            <td>
+                                <button class="view-btn" title="Chi tiết"><i class='bx bx-show'></i></button>
+                                <button class="edit-btn" title="Chỉnh sửa"><i class='bx bx-edit'></i></button>
+                                <button class="delete-btn" title="Xóa"><i class='bx bx-trash'></i></button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>Hoàng Văn E</td>
+                            <td>0987654321</td>
+                            <td>Max (Chó)</td>
+                            <td>BS. Phạm Quang Thảo</td>
+                            <td>Phẫu thuật</td>
+                            <td>2025-11-30<br>14:00</td>
+                            <td><span class="status completed">Hoàn Thành</span></td>
+                            <td>
+                                <button class="view-btn" title="Chi tiết"><i class='bx bx-show'></i></button>
+                                <button class="edit-btn" title="Chỉnh sửa"><i class='bx bx-edit'></i></button>
+                                <button class="delete-btn" title="Xóa"><i class='bx bx-trash'></i></button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</section>
+
+<!-- Modal Thêm/Sửa Lịch Hẹn -->
+<div id="addModal" class="modal hidden">
+    <div class="modal-content modal-large">
+        <div class="modal-header">
+            <h2 id="modalTitle">Thêm Lịch Hẹn Mới</h2>
+            <button class="close-modal" id="closeAddModal">
+                <i class='bx bx-x'></i>
+            </button>
+        </div>
+
+        <input type="hidden" id="editIndex">
+
+        <div class="form-row">
+            <div class="form-group">
+                <label>Tên Khách hàng: <span class="required">*</span></label>
+                <input type="text" id="fullname" placeholder="Nhập tên khách hàng" required>
+            </div>
+
+            <div class="form-group">
+                <label>Số điện thoại: <span class="required">*</span></label>
+                <input type="text" id="phone" placeholder="Nhập số điện thoại" required>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label>Email:</label>
+                <input type="email" id="email" placeholder="Nhập email (tùy chọn)">
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label>Tên Thú cưng: <span class="required">*</span></label>
+                <input type="text" id="petName" placeholder="Tên thú cưng" required>
+            </div>
+            <div class="form-group">
+                <label>Loại Thú cưng: <span class="required">*</span></label>
+                <select id="petType" required>
+                    <option value="Chó">Chó</option>
+                    <option value="Mèo">Mèo</option>
+                    <option value="Khác">Khác</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label>Bác sĩ: <span class="required">*</span></label>
+                <select id="doctorId" required>
+                    <option value="">Chọn bác sĩ</option>
+                    <option value="1">BS. Đào Văn Duy (Nội khoa)</option>
+                    <option value="2">BS. Nguyễn Diễm Thùy (Tiêm phòng)</option>
+                    <option value="3">BS. Trần Ti Na (Xét nghiệm)</option>
+                    <option value="4">BS. Phan Thành Đức Nhân (Siêu âm)</option>
+                    <option value="5">BS. Phạm Quang Thảo (Phẫu thuật)</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Dịch vụ: <span class="required">*</span></label>
+                <select id="serviceId" required>
+                    <option value="">Chọn dịch vụ</option>
+                    <option value="1">Khám tổng quát</option>
+                    <option value="2">Tiêm phòng</option>
+                    <option value="3">Phẫu thuật</option>
+                    <option value="4">Chẩn đoán hình ảnh</option>
+                    <option value="5">Spa & Grooming</option>
+                    <option value="6">Pet Hotel</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label>Ngày hẹn: <span class="required">*</span></label>
+                <input type="date" id="appointmentDate" required>
+            </div>
+
+            <div class="form-group">
+                <label>Giờ hẹn: <span class="required">*</span></label>
+                <input type="time" id="appointmentTime" required>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Ghi chú:</label>
+            <textarea id="appointmentNote" placeholder="Ghi chú thêm về lịch hẹn (Triệu chứng, yêu cầu đặc biệt...)" rows="3"></textarea>
+        </div>
+
+        <div class="form-group">
+            <label>Trạng thái:</label>
+            <select id="appointmentStatus">
+                <option value="pending">Chờ xác nhận</option>
+                <option value="confirmed">Đã xác nhận</option>
+                <option value="completed">Hoàn thành</option>
+                <option value="cancelled">Đã hủy</option>
+            </select>
+        </div>
+
+        <div class="modal-actions">
+            <button class="btn-save" id="saveAppointment">
+                <i class='bx bx-check'></i> Lưu
+            </button>
+            <button class="btn-cancel" id="cancelModal">
+                <i class='bx bx-x'></i> Hủy
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Xem Chi Tiết -->
+<div id="viewModal" class="modal hidden">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Chi Tiết Lịch Hẹn</h2>
+            <button class="close-modal" id="closeViewModal">
+                <i class='bx bx-x'></i>
+            </button>
+        </div>
+
+        <div class="detail-group">
+            <label>Khách hàng:</label>
+            <p id="viewCustomer">Nguyễn Văn A - 0905123456</p>
+        </div>
+
+        <div class="detail-group">
+            <label>Thú cưng:</label>
+            <p id="viewPet">Milo (Chó)</p>
+        </div>
+
+        <div class="detail-group">
+            <label>Bác sĩ phụ trách:</label>
+            <p id="viewDoctor">BS. Đào Văn Duy</p>
+        </div>
+
+        <div class="detail-group">
+            <label>Dịch vụ:</label>
+            <p id="viewService">Khám tổng quát</p>
+        </div>
+
+        <div class="detail-group">
+            <label>Ngày giờ:</label>
+            <p id="viewDateTime">2025-11-29 09:00</p>
+        </div>
+
+        <div class="detail-group">
+            <label>Trạng thái:</label>
+            <p id="viewStatus"><span class="status confirmed">Đã xác nhận</span></p>
+        </div>
+
+        <div class="detail-group">
+            <label>Ghi chú:</label>
+            <p id="viewNote">Chó có biểu hiện biếng ăn 2 ngày nay.</p>
+        </div>
+
+        <div class="modal-actions">
+            <button class="btn-cancel" id="closeViewBtn">
+                <i class='bx bx-x'></i> Đóng
+            </button>
+        </div>
+    </div>
+</div>
+
+<script src="js/script.js"></script>
+<script>
+// Toggle Sidebar
+const menuBar = document.querySelector('#content nav .bx.bx-menu');
+const sidebar = document.getElementById('sidebar');
+
+menuBar.addEventListener('click', function () {
+    sidebar.classList.toggle('hide');
+});
+
+// Dark Mode
+const switchMode = document.getElementById('switch-mode');
+if (switchMode) {
+    switchMode.addEventListener('change', function () {
+        document.body.classList.toggle('dark');
+    });
+}
+
+// Modal Management
+const addModal = document.getElementById('addModal');
+const viewModal = document.getElementById('viewModal');
+const openAddModalBtn = document.getElementById('openAddModal');
+const closeAddModalBtn = document.getElementById('closeAddModal');
+const closeViewModalBtn = document.getElementById('closeViewModal');
+const cancelModalBtn = document.getElementById('cancelModal');
+const closeViewBtn = document.getElementById('closeViewBtn');
+
+// Mở modal thêm mới
+openAddModalBtn.addEventListener('click', function() {
+    addModal.classList.remove('hidden');
+    document.getElementById('modalTitle').textContent = 'Thêm Lịch Hẹn Mới';
+    clearForm();
+});
+
+// Đóng modal
+closeAddModalBtn.addEventListener('click', () => addModal.classList.add('hidden'));
+cancelModalBtn.addEventListener('click', () => addModal.classList.add('hidden'));
+closeViewModalBtn.addEventListener('click', () => viewModal.classList.add('hidden'));
+closeViewBtn.addEventListener('click', () => viewModal.classList.add('hidden'));
+
+// Đóng modal khi click bên ngoài
+addModal.addEventListener('click', function(e) {
+    if (e.target === addModal) addModal.classList.add('hidden');
+});
+viewModal.addEventListener('click', function(e) {
+    if (e.target === viewModal) viewModal.classList.add('hidden');
+});
+
+// Xem chi tiết
+document.querySelectorAll('.view-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        viewModal.classList.remove('hidden');
+    });
+});
+
+// Chỉnh sửa
+document.querySelectorAll('.edit-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        addModal.classList.remove('hidden');
+        document.getElementById('modalTitle').textContent = 'Chỉnh Sửa Lịch Hẹn';
+    });
+});
+
+// Xóa
+document.querySelectorAll('.delete-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        if (confirm('Bạn có chắc chắn muốn xóa lịch hẹn này?')) {
+            const row = btn.closest('tr');
+            row.remove();
+            alert('Đã xóa lịch hẹn thành công!');
+        }
+    });
+});
+
+// Lưu lịch hẹn
+document.getElementById('saveAppointment').addEventListener('click', function() {
+    const fullname = document.getElementById('fullname').value.trim();
+    const phone = document.getElementById('phone').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const petName = document.getElementById('petName').value.trim();
+    const petType = document.getElementById('petType').value;
+    const doctorId = document.getElementById('doctorId').value;
+    const serviceId = document.getElementById('serviceId').value;
+    const date = document.getElementById('appointmentDate').value;
+    const time = document.getElementById('appointmentTime').value;
+    const note = document.getElementById('appointmentNote').value.trim();
+    const status = document.getElementById('appointmentStatus').value;
+
+    // Validate
+    if (!fullname || !phone || !petName || !doctorId || !serviceId || !date || !time) {
+        alert('Vui lòng điền đầy đủ thông tin bắt buộc!');
+        return;
+    }
+
+    // Validate phone number
+    const phoneRegex = /^[0-9]{10,11}$/;
+    if (!phoneRegex.test(phone)) {
+        alert('Số điện thoại không hợp lệ! Vui lòng nhập 10-11 chữ số.');
+        return;
+    }
+
+    // Validate email if provided
+    if (email) {
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(email)) {
+            alert('Email không hợp lệ!');
+            return;
+        }
+    }
+
+    // TODO: Logic gửi Ajax xuống PHP sẽ đặt ở đây
+    console.log("Saving appointment:", { 
+        fullname, phone, email, petName, petType, 
+        doctorId, serviceId, date, time, note, status 
+    });
+
+    alert('Đã lưu lịch hẹn thành công!');
+    addModal.classList.add('hidden');
+    clearForm();
+});
+
+// Clear form
+function clearForm() {
+    document.getElementById('fullname').value = '';
+    document.getElementById('phone').value = '';
+    document.getElementById('email').value = '';
+    document.getElementById('petName').value = '';
+    document.getElementById('petType').value = 'Chó';
+    document.getElementById('doctorId').value = '';
+    document.getElementById('serviceId').value = '';
+    document.getElementById('appointmentDate').value = '';
+    document.getElementById('appointmentTime').value = '';
+    document.getElementById('appointmentNote').value = '';
+    document.getElementById('appointmentStatus').value = 'pending';
+    document.getElementById('editIndex').value = '';
+}
+
+// Set default date khi load trang
+document.addEventListener('DOMContentLoaded', function() {
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('appointmentDate').value = today;
+    
+    // Set min date cho date input (không cho chọn ngày quá khứ)
+    document.getElementById('appointmentDate').setAttribute('min', today);
+});
+
+// Filter functionality (optional - có thể bỏ comment nếu muốn dùng)
+/*
+document.getElementById('filterStatus').addEventListener('change', filterAppointments);
+document.getElementById('filterDateInput').addEventListener('change', filterAppointments);
+document.getElementById('filterDoctor').addEventListener('change', filterAppointments);
+
+function filterAppointments() {
+    const statusFilter = document.getElementById('filterStatus').value;
+    const dateFilter = document.getElementById('filterDateInput').value;
+    const doctorFilter = document.getElementById('filterDoctor').value;
+    
+    // TODO: Implement filter logic
+    console.log('Filtering:', { statusFilter, dateFilter, doctorFilter });
+}
+*/
+</script>
+</body>
+</html>

@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    <link rel="stylesheet" href="css/style.css">
+    <title>Dashboard - Quản Lý Phòng Khám PetCare</title>
+</head>
+<body>
+
+<section id="sidebar">
+    <a href="index.html" class="brand">
+        <i class='bx bxs-dog'></i>
+        <span class="text">PETCARE ADMIN</span>
+    </a>
+    <ul class="side-menu top">
+        <li class="active"><a href="index.html"><i class='bx bxs-dashboard'></i><span class="text">Dashboard</span></a></li>
+        <li><a href="services.html"><i class='bx bxs-briefcase-alt-2'></i><span class="text">Dịch Vụ</span></a></li>
+        <li><a href="doctors.html"><i class='bx bxs-user-voice'></i><span class="text">Bác Sĩ</span></a></li>
+        <li><a href="appointments.html"><i class='bx bxs-calendar'></i><span class="text">Lịch Hẹn</span></a></li>
+        <li><a href="customers.html"><i class='bx bxs-group'></i><span class="text">Khách Hàng</span></a></li>
+        <li><a href="blogs.html"><i class='bx bxs-book-content'></i><span class="text">Blogs</span></a></li>
+        <li><a href="schedule.html"><i class='bx bxs-time-five'></i><span class="text">Lịch Làm Việc</span></a></li>
+        <li><a href="AccountManagement.html"><i class='bx bxs-user-account'></i><span class="text">Quản Lý Tài Khoản</span></a></li>
+    </ul>
+    <ul class="side-menu">
+        <li><a href="logout.html" class="logout"><i class='bx bxs-log-out-circle'></i><span class="text">Đăng Xuất</span></a></li>
+    </ul>
+</section>
+
+<section id="content">
+    <nav>
+        <i class='bx bx-menu'></i>
+        <a href="#" class="nav-link">Trang Chủ</a>
+        <form action="#">
+            <div class="form-input">
+                <input type="search" placeholder="Tìm kiếm...">
+                <button type="submit" class="search-btn"><i class='bx bx-search'></i></button>
+            </div>
+        </form>
+        <input type="checkbox" id="switch-mode" hidden>
+        <a href="#" class="profile">
+            <img src="img/bs1.jpg" alt="Admin">
+        </a>
+    </nav>
+    <main>
+        <div class="head-title">
+            <div class="left">
+                <h1>Dashboard Tổng Quan</h1>
+                <ul class="breadcrumb">
+                    <li><a href="#">Bảng Điều Khiển</a></li>
+                    <li><i class='bx bx-chevron-right'></i></li>
+                    <li><a class="active" href="#">Trang Chủ</a></li>
+                </ul>
+            </div>
+            <a href="#" class="btn-download">
+                <i class='bx bxs-calendar'></i>
+                <select id="dateRange" style="border: none; background: transparent; color: inherit; font-weight: 500; outline: none;">
+                    <option value="today">Hôm nay</option>
+                    <option value="week">Tuần này</option>
+                    <option value="month">Tháng này</option>
+                </select>
+            </a>
+        </div>
+
+        <ul class="box-info">
+            <li>
+                <i class='bx bxs-calendar-check'></i>
+                <span class="text">
+                    <h3 id="totalAppointments">1,248</h3>
+                    <p>Lịch Hẹn Mới</p>
+                </span>
+            </li>
+            <li>
+                <i class='bx bxs-group'></i>
+                <span class="text">
+                    <h3 id="totalUsers">2,834</h3>
+                    <p>Khách Hàng</p>
+                </span>
+            </li>
+            <li>
+                <i class='bx bxs-dollar-circle'></i>
+                <span class="text">
+                    <h3 id="totalRevenue">1.2 Tỷ</h3>
+                    <p>Doanh Thu</p>
+                </span>
+            </li>
+        </ul>
+
+        <div class="table-data">
+            <div class="order">
+                <div class="head">
+                    <h3>Lịch Hẹn Gần Đây</h3>
+                    <i class='bx bx-search'></i>
+                    <i class='bx bx-filter'></i>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Khách Hàng & Thú Cưng</th>
+                            <th>Ngày Hẹn</th>
+                            <th>Dịch Vụ</th>
+                            <th>Bác Sĩ</th>
+                            <th>Trạng Thái</th>
+                        </tr>
+                    </thead>
+                    <tbody id="recentAppointmentsTable">
+                        <tr>
+                            <td>
+                                <p>Nguyễn Văn A <br><small>Mèo Mun</small></p>
+                            </td>
+                            <td>29-11-2025</td>
+                            <td>Khám Tổng Quát</td>
+                            <td>BS. Đào Văn Duy</td>
+                            <td><span class="status completed">Hoàn Thành</span></td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <p>Trần Thị B <br><small>Corgi Lu</small></p>
+                            </td>
+                            <td>29-11-2025</td>
+                            <td>Tiêm Phòng</td>
+                            <td>BS. Nguyễn Diễm Thùy</td>
+                            <td><span class="status pending">Chờ Duyệt</span></td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <p>Lê Văn C <br><small>Husky Ngáo</small></p>
+                            </td>
+                            <td>30-11-2025</td>
+                            <td>Phẫu Thuật</td>
+                            <td>BS. Phạm Quang Thảo</td>
+                            <td><span class="status process">Đang Xử Lý</span></td>
+                        </tr>
+                         <tr>
+                            <td>
+                                <p>Phạm Thị D <br><small>Poodle Kem</small></p>
+                            </td>
+                            <td>30-11-2025</td>
+                            <td>Siêu Âm</td>
+                            <td>BS. Phan Thành Đức Nhân</td>
+                            <td><span class="status pending">Chờ Duyệt</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="todo">
+                <div class="head">
+                    <h3>Bác Sĩ Tiêu Biểu</h3>
+                    <i class='bx bx-plus'></i>
+                    <i class='bx bx-filter'></i>
+                </div>
+                <ul class="todo-list">
+                    <li class="completed">
+                        <div class="list-item-content">
+                            <img src="img/doctors/doctor-duy.jpg" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover; margin-right: 10px;">
+                            <div>
+                                <p>BS. Đào Văn Duy</p>
+                                <small>Nội Khoa - 5.0 <i class='bx bxs-star' style="color: orange;"></i></small>
+                            </div>
+                        </div>
+                        <i class='bx bx-dots-vertical-rounded'></i>
+                    </li>
+                    <li class="completed">
+                        <div class="list-item-content">
+                            <img src="img/doctors/doctor-thuy.jpg" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover; margin-right: 10px;">
+                            <div>
+                                <p>BS. Nguyễn Diễm Thùy</p>
+                                <small>Tiêm Phòng - 4.9 <i class='bx bxs-star' style="color: orange;"></i></small>
+                            </div>
+                        </div>
+                        <i class='bx bx-dots-vertical-rounded'></i>
+                    </li>
+                    <li class="not-completed">
+                        <div class="list-item-content">
+                            <img src="img/doctors/doctor-thao.jpg" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover; margin-right: 10px;">
+                            <div>
+                                <p>BS. Phạm Quang Thảo</p>
+                                <small>Ngoại Khoa - 5.0 <i class='bx bxs-star' style="color: orange;"></i></small>
+                            </div>
+                        </div>
+                        <i class='bx bx-dots-vertical-rounded'></i>
+                    </li>
+                    <li class="completed">
+                         <div class="list-item-content">
+                            <img src="img/doctors/doctor-tina.jpg" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover; margin-right: 10px;">
+                            <div>
+                                <p>BS. Trần Ti Na</p>
+                                <small>Xét Nghiệm - 4.8 <i class='bx bxs-star' style="color: orange;"></i></small>
+                            </div>
+                        </div>
+                        <i class='bx bx-dots-vertical-rounded'></i>
+                    </li>
+                    <li class="completed">
+                        <div class="list-item-content">
+                            <img src="img/doctors/doctor-nhan.jpg" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover; margin-right: 10px;">
+                            <div>
+                                <p>BS. Phan Thành Đức Nhân</p>
+                                <small>Cấp Cứu & CĐHA - 4.9 <i class='bx bxs-star' style="color: orange;"></i></small>
+                            </div>
+                        </div>
+                        <i class='bx bx-dots-vertical-rounded'></i>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </main>
+</section>
+
+<script>
+    // Toggle Sidebar
+    const menuBar = document.querySelector('#content nav .bx.bx-menu');
+    const sidebar = document.getElementById('sidebar');
+
+    menuBar.addEventListener('click', function () {
+        sidebar.classList.toggle('hide');
+    });
+
+    // Dark Mode Toggle
+    const switchMode = document.getElementById('switch-mode');
+    if (switchMode) {
+        switchMode.addEventListener('change', function () {
+            if(this.checked) {
+                document.body.classList.add('dark');
+            } else {
+                document.body.classList.remove('dark');
+            }
+        });
+    }
+
+    // Active Link Highlighting
+    const allSideMenu = document.querySelectorAll('#sidebar .side-menu.top li a');
+    allSideMenu.forEach(item=> {
+        const li = item.parentElement;
+        item.addEventListener('click', function () {
+            allSideMenu.forEach(i=> {
+                i.parentElement.classList.remove('active');
+            })
+            li.classList.add('active');
+        })
+    });
+
+    // Date Range Filter Logic
+    const dateRange = document.getElementById('dateRange');
+    if (dateRange) {
+        dateRange.addEventListener('change', function() {
+            const range = this.value;
+            console.log('Filtering data by:', range);
+        });
+    }
+
+    console.log('Dashboard loaded successfully.');
+</script>
+</body>
+</html>

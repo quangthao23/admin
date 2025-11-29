@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    <title>Đăng Nhập - PetCare Admin</title>
+    <style>
+        :root {
+            --blue: #3C91E6;
+            --light-blue: #CFE8FF;
+            --grey: #eee;
+            --dark-grey: #AAAAAA;
+            --dark: #342E37;
+            --red: #DB504A;
+            --light: #F9F9F9;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Lato', sans-serif;
+        }
+
+        body {
+            display: flex;
+            height: 100vh;
+            width: 100%;
+            background: var(--light);
+            overflow: hidden;
+        }
+
+        /* LEFT SIDE - BRANDING */
+        .login-branding {
+            flex: 1;
+            background: linear-gradient(135deg, var(--blue), #2575c0);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: #fff;
+            position: relative;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .login-branding h1 {
+            font-size: 48px;
+            font-weight: 700;
+            margin-top: 10px;
+        }
+
+        .login-branding p {
+            font-size: 18px;
+            opacity: 0.9;
+            margin-top: 10px;
+        }
+
+        .branding-icon {
+            font-size: 80px;
+            margin-bottom: 10px;
+        }
+
+        /* RIGHT SIDE - FORM */
+        .login-form-container {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #fff;
+            padding: 40px;
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .login-header {
+            margin-bottom: 40px;
+        }
+
+        .login-header h2 {
+            font-size: 32px;
+            color: var(--dark);
+            margin-bottom: 10px;
+        }
+
+        .login-header p {
+            color: var(--dark-grey);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--dark);
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 15px;
+            padding-left: 40px; /* Space for icon */
+            border: 1px solid var(--grey);
+            border-radius: 8px;
+            font-size: 16px;
+            outline: none;
+            transition: .3s;
+        }
+
+        .form-group i {
+            position: absolute;
+            left: 12px;
+            top: 40px; /* Adjust based on label height */
+            color: var(--dark-grey);
+            font-size: 20px;
+        }
+
+        .form-group input:focus {
+            border-color: var(--blue);
+            box-shadow: 0 0 0 4px var(--light-blue);
+        }
+
+        .form-options {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .remember-me {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            color: var(--dark-grey);
+            cursor: pointer;
+        }
+
+        .forgot-password {
+            color: var(--blue);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 14px;
+            background: var(--blue);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: .3s;
+        }
+
+        .btn-login:hover {
+            background: #2575c0;
+        }
+
+        .error-message {
+            background: #FCE8E6;
+            color: var(--red);
+            padding: 10px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            display: none; /* Hidden by default */
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Responsive */
+        @media screen and (max-width: 768px) {
+            body {
+                flex-direction: column;
+            }
+            .login-branding {
+                flex: 0.3;
+                padding: 20px;
+            }
+            .login-branding h1 { font-size: 32px; }
+            .branding-icon { font-size: 50px; }
+            .login-form-container { flex: 0.7; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="login-branding">
+        <i class='bx bxs-dog branding-icon'></i>
+        <h1>PetCare Admin</h1>
+        <p>Hệ thống quản lý phòng khám thú y chuyên nghiệp</p>
+    </div>
+
+    <div class="login-form-container">
+        <div class="login-card">
+            <div class="login-header">
+                <h2>Xin chào! 👋</h2>
+                <p>Vui lòng đăng nhập để tiếp tục quản lý.</p>
+            </div>
+
+            <div class="error-message" id="errorMsg">
+                <i class='bx bxs-error-circle'></i>
+                <span>Tên đăng nhập hoặc mật khẩu không đúng!</span>
+            </div>
+
+            <form id="loginForm">
+                <div class="form-group">
+                    <label>Tên đăng nhập / Email</label>
+                    <input type="text" id="username" placeholder="Nhập username" required>
+                    <i class='bx bx-user'></i>
+                </div>
+
+                <div class="form-group">
+                    <label>Mật khẩu</label>
+                    <input type="password" id="password" placeholder="Nhập mật khẩu" required>
+                    <i class='bx bx-lock-alt'></i>
+                </div>
+
+                <div class="form-options">
+                    <label class="remember-me">
+                        <input type="checkbox"> Ghi nhớ đăng nhập
+                    </label>
+                    <a href="#" class="forgot-password">Quên mật khẩu?</a>
+                </div>
+
+                <button type="submit" class="btn-login">Đăng Nhập</button>
+            </form>
+
+            <div style="margin-top: 20px; text-align: center; font-size: 14px; color: #aaa;">
+                <p>&copy; 2025 PetCare System</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const errorMsg = document.getElementById('errorMsg');
+            const btnLogin = document.querySelector('.btn-login');
+
+            // Giả lập Loading
+            btnLogin.innerHTML = "<i class='bx bx-loader-alt bx-spin'></i> Đang xử lý...";
+            btnLogin.disabled = true;
+
+            setTimeout(() => {
+                // LOGIC GIẢ LẬP ĐĂNG NHẬP (Khớp với dữ liệu SQL)
+                // Admin: admin / 123456
+                // Bác sĩ: bsduy / 123456
+                if ((username === 'admin' || username === 'bsduy') && password === '123456') {
+                    // Lưu trạng thái đăng nhập (Demo only)
+                    localStorage.setItem('isLoggedIn', 'true');
+                    localStorage.setItem('username', username);
+                    
+                    // Chuyển hướng
+                    window.location.href = 'index.html'; 
+                } else {
+                    // Hiển thị lỗi
+                    errorMsg.style.display = 'flex';
+                    btnLogin.innerHTML = "Đăng Nhập";
+                    btnLogin.disabled = false;
+                    
+                    // Rung nhẹ form để báo lỗi (animation)
+                    document.querySelector('.login-card').animate([
+                        { transform: 'translateX(0)' },
+                        { transform: 'translateX(-10px)' },
+                        { transform: 'translateX(10px)' },
+                        { transform: 'translateX(0)' }
+                    ], { duration: 300 });
+                }
+            }, 1000); // Đợi 1s cho giống thật
+        });
+    </script>
+</body>
+</html>

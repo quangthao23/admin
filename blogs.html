@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    <link rel="stylesheet" href="css/style.css">
+    <title>Quản Lý Blog - PetCare Admin</title>
+
+    <style>
+        /* --- Page Layout --- */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+        .add-btn {
+            background: var(--blue);
+            color: var(--light);
+            padding: 10px 20px;
+            border-radius: 20px;
+            border: none;
+            cursor: pointer;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.3s;
+        }
+        .add-btn:hover { background: #0C5FCD; }
+
+        /* --- Stats Box --- */
+        .stats-box {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .stats-item {
+            background: var(--light);
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+        .stats-item h2 { font-size: 28px; color: var(--blue); margin-bottom: 5px; }
+        .stats-item p { color: var(--dark-grey); font-size: 14px; }
+
+        /* --- Blog Grid --- */
+        .blog-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 24px;
+        }
+        
+        /* --- Blog Card --- */
+        .blog-card {
+            background: var(--light);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            transition: 0.3s;
+            display: flex;
+            flex-direction: column;
+        }
+        .blog-card:hover { transform: translateY(-5px); box-shadow: 0 8px 15px rgba(0,0,0,0.1); }
+        
+        .blog-img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+        }
+        
+        .blog-content { padding: 20px; flex: 1; display: flex; flex-direction: column; }
+        
+        .blog-meta {
+            font-size: 12px;
+            color: var(--dark-grey);
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .blog-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--dark);
+            margin-bottom: 10px;
+            line-height: 1.4;
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        
+        .blog-excerpt {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 15px;
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            flex: 1;
+        }
+
+        .blog-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+            margin-top: auto;
+        }
+
+        /* Status Badges */
+        .status-badge { padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; text-transform: uppercase; }
+        .status-published { background: #E2F6CA; color: #5B8D26; }
+        .status-draft { background: #FFF2C6; color: #FFCE26; }
+
+        .action-icons { display: flex; gap: 10px; }
+        .action-icons i { cursor: pointer; font-size: 18px; color: var(--dark-grey); transition: 0.2s; }
+        .action-icons .bx-edit:hover { color: var(--blue); }
+        .action-icons .bx-trash:hover { color: var(--red); }
+
+        /* --- Modal --- */
+        .modal {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: none; align-items: center; justify-content: center;
+            z-index: 2000;
+        }
+        .modal.active { display: flex; }
+        .modal-content {
+            background: var(--light);
+            padding: 30px;
+            border-radius: 15px;
+            width: 700px;
+            max-width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .modal-content h2 { margin-bottom: 20px; color: var(--dark); }
+        
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 5px; font-weight: 500; font-size: 14px; }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%; padding: 10px;
+            border: 1px solid #ddd; border-radius: 8px;
+            outline: none; font-family: inherit;
+        }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        
+        .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+        .btn-cancel { background: #eee; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; }
+        .btn-save { background: var(--blue); color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; }
+
+        /* Dark Mode */
+        body.dark .stats-item, body.dark .blog-card, body.dark .modal-content { background: var(--light); color: var(--dark); }
+        body.dark input, body.dark textarea, body.dark select { background: transparent; color: var(--dark); border-color: #555; }
+    </style>
+</head>
+
+<body>
+
+    <section id="sidebar">
+        <a href="index.html" class="brand">
+            <i class='bx bxs-dog'></i>
+            <span class="text">PETCARE ADMIN</span>
+        </a>
+        <ul class="side-menu top">
+        <li><a href="index.html"><i class='bx bxs-dashboard'></i><span class="text">Dashboard</span></a></li>
+        <li><a href="services.html"><i class='bx bxs-briefcase-alt-2'></i><span class="text">Dịch Vụ</span></a></li>
+        <li><a href="doctors.html"><i class='bx bxs-user-voice'></i><span class="text">Bác Sĩ</span></a></li>
+        <li><a href="appointments.html"><i class='bx bxs-calendar'></i><span class="text">Lịch Hẹn</span></a></li>
+        <li><a href="customers.html"><i class='bx bxs-group'></i><span class="text">Khách Hàng</span></a></li>
+        <li class="active"><a href="blogs.html"><i class='bx bxs-book-content'></i><span class="text">Blogs</span></a></li>
+        <li><a href="schedule.html"><i class='bx bxs-time-five'></i><span class="text">Lịch Làm Việc</span></a></li>
+        <li><a href="AccountManagement.html"><i class='bx bxs-user-account'></i><span class="text">Quản Lý Tài Khoản</span></a></li>
+        </ul>
+        <ul class="side-menu">
+            <li><a href="logout.html" class="logout"><i class='bx bxs-log-out-circle'></i><span class="text">Đăng Xuất</span></a></li>
+        </ul>
+    </section>
+
+    <section id="content">
+        <nav>
+            <i class='bx bx-menu'></i>
+            <a href="#" class="nav-link">Quản Lý Blogs</a>
+            <form action="#">
+                <div class="form-input">
+                    <input id="searchInput" type="search" placeholder="Tìm kiếm bài viết...">
+                    <button type="button" class="search-btn"><i class='bx bx-search'></i></button>
+                </div>
+            </form>
+            <input type="checkbox" id="switch-mode" hidden>
+            <label for="switch-mode" class="switch-mode"></label>
+            <a href="#" class="profile"><img src="img/bs1.jpg" alt="Admin"></a>
+        </nav>
+
+        <main>
+            <div class="page-header">
+                <div>
+                    <h1>Danh sách Bài Viết</h1>
+                    <p style="color: var(--dark-grey); margin-top: 5px;">Quản lý nội dung và kiến thức cho khách hàng</p>
+                </div>
+                <button class="add-btn" id="btnAddBlog">
+                    <i class='bx bx-plus'></i> Viết bài mới
+                </button>
+            </div>
+
+            <div class="stats-box">
+                <div class="stats-item">
+                    <h2 id="totalBlogs">0</h2>
+                    <p>Tổng bài viết</p>
+                </div>
+                <div class="stats-item">
+                    <h2 id="publishedBlogs">0</h2>
+                    <p>Đã xuất bản</p>
+                </div>
+                <div class="stats-item">
+                    <h2 id="totalViews">15.8K</h2>
+                    <p>Tổng lượt xem</p>
+                </div>
+            </div>
+
+            <div id="blogList" class="blog-grid">
+                </div>
+        </main>
+    </section>
+
+    <div id="blogModal" class="modal">
+        <div class="modal-content">
+            <h2 id="modalTitle">Viết bài mới</h2>
+            <form id="blogForm">
+                <div class="form-group">
+                    <label>Tiêu đề bài viết</label>
+                    <input type="text" id="inpTitle" required placeholder="Nhập tiêu đề hấp dẫn...">
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Tác giả</label>
+                        <select id="inpAuthor">
+                            <option value="PetCare Team">PetCare Team</option>
+                            <option value="BS. Đào Văn Duy">BS. Đào Văn Duy</option>
+                            <option value="BS. Nguyễn Diễm Thùy">BS. Nguyễn Diễm Thùy</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Ngày đăng</label>
+                        <input type="date" id="inpDate" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Hình ảnh (URL Demo)</label>
+                    <input type="text" id="inpImage" placeholder="Nhập URL ảnh hoặc để trống dùng ảnh mặc định">
+                </div>
+
+                <div class="form-group">
+                    <label>Tóm tắt (Excerpt)</label>
+                    <textarea id="inpExcerpt" rows="2" placeholder="Mô tả ngắn gọn nội dung..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Nội dung chi tiết</label>
+                    <textarea id="inpContent" rows="6" placeholder="Nhập nội dung đầy đủ..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Trạng thái</label>
+                    <select id="inpStatus">
+                        <option value="published">Xuất bản</option>
+                        <option value="draft">Nháp</option>
+                    </select>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" id="btnCancel" class="btn-cancel">Hủy</button>
+                    <button type="submit" class="btn-save">Lưu Bài Viết</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/script.js"></script>
+    <script>
+        // --- 1. MOCK DATA---
+        let blogsData = [
+            {
+                id: 1,
+                title: "5 Bước Chăm Sóc Toàn Diện Cho Thú Cưng Mùa Hè",
+                excerpt: "Mùa hè là thời điểm thú cưng dễ bị say nắng. Bài viết này hướng dẫn bạn 5 bước chăm sóc toàn diện.",
+                image: "img/blog/blog1.png",
+                author: "PetCare Team",
+                published_at: "2025-11-18",
+                status: "published",
+                views: 1240
+            },
+            {
+                id: 2,
+                title: "Chế Độ Dinh Dưỡng Chuẩn Cho Chó Mọi Lứa Tuổi",
+                excerpt: "Hướng dẫn xây dựng chế độ dinh dưỡng hợp lý giúp chó phát triển khỏe mạnh từ nhỏ đến lớn.",
+                image: "img/blog/blog2.jpg",
+                author: "PetCare Team",
+                published_at: "2025-10-10",
+                status: "published",
+                views: 856
+            },
+            {
+                id: 3,
+                title: "Lịch Tiêm Phòng Định Kỳ Cho Mèo",
+                excerpt: "Tổng hợp lịch tiêm các mũi vaccine quan trọng để bảo vệ mèo khỏi các bệnh nguy hiểm.",
+                image: "img/service/service2.png",
+                author: "BS. Nguyễn Diễm Thùy",
+                published_at: "2025-12-01",
+                status: "draft",
+                views: 0
+            }
+        ];
+
+        // --- 2. RENDER & STATS FUNCTIONS ---
+        const blogListContainer = document.getElementById('blogList');
+        const totalBlogsEl = document.getElementById('totalBlogs');
+        const publishedBlogsEl = document.getElementById('publishedBlogs');
+
+        function formatDate(dateStr) {
+            const [y, m, d] = dateStr.split('-');
+            return `${d}/${m}/${y}`;
+        }
+
+        function updateStats() {
+            totalBlogsEl.innerText = blogsData.length;
+            publishedBlogsEl.innerText = blogsData.filter(b => b.status === 'published').length;
+        }
+
+        function renderBlogs(data) {
+            blogListContainer.innerHTML = '';
+            data.forEach(blog => {
+                const statusClass = blog.status === 'published' ? 'status-published' : 'status-draft';
+                const statusText = blog.status === 'published' ? 'Đã xuất bản' : 'Bản nháp';
+                
+                // Fallback image if needed
+                const imgSrc = blog.image || 'assets/img/service/service1.png';
+
+                const card = `
+                    <div class="blog-card">
+                        <img src="${imgSrc}" class="blog-img" alt="Blog Image" onerror="this.src='assets/img/service/service1.png'">
+                        <div class="blog-content">
+                            <div class="blog-meta">
+                                <span><i class='bx bxs-user'></i> ${blog.author}</span>
+                                <span><i class='bx bxs-calendar'></i> ${formatDate(blog.published_at)}</span>
+                            </div>
+                            <div class="blog-title">${blog.title}</div>
+                            <div class="blog-excerpt">${blog.excerpt}</div>
+                            
+                            <div class="blog-footer">
+                                <span class="status-badge ${statusClass}">${statusText}</span>
+                                <div class="action-icons">
+                                    <i class='bx bx-show' title="Xem chi tiết"></i>
+                                    <i class='bx bx-edit' onclick="editBlog(${blog.id})" title="Sửa"></i>
+                                    <i class='bx bx-trash' onclick="deleteBlog(${blog.id})" title="Xóa"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                blogListContainer.innerHTML += card;
+            });
+            updateStats();
+        }
+
+        // --- 3. FILTER SEARCH ---
+        const searchInput = document.getElementById('searchInput');
+        searchInput.addEventListener('input', function() {
+            const term = this.value.toLowerCase();
+            const filtered = blogsData.filter(blog => 
+                blog.title.toLowerCase().includes(term) || 
+                blog.author.toLowerCase().includes(term)
+            );
+            renderBlogs(filtered);
+        });
+
+        // --- 4. MODAL & CRUD LOGIC ---
+        const modal = document.getElementById('blogModal');
+        const form = document.getElementById('blogForm');
+        let editingId = null;
+
+        document.getElementById('btnAddBlog').onclick = () => {
+            editingId = null;
+            document.getElementById('modalTitle').innerText = "Viết Bài Mới";
+            form.reset();
+            document.getElementById('inpDate').valueAsDate = new Date();
+            modal.classList.add('active');
+        }
+
+        document.getElementById('btnCancel').onclick = () => modal.classList.remove('active');
+        
+        form.onsubmit = (e) => {
+            e.preventDefault();
+            const newItem = {
+                id: editingId ? editingId : Date.now(),
+                title: document.getElementById('inpTitle').value,
+                author: document.getElementById('inpAuthor').value,
+                published_at: document.getElementById('inpDate').value,
+                image: document.getElementById('inpImage').value,
+                excerpt: document.getElementById('inpExcerpt').value,
+                content: document.getElementById('inpContent').value,
+                status: document.getElementById('inpStatus').value,
+                views: editingId ? blogsData.find(b => b.id === editingId).views : 0
+            };
+
+            if (editingId) {
+                const index = blogsData.findIndex(b => b.id === editingId);
+                blogsData[index] = newItem;
+            } else {
+                blogsData.unshift(newItem);
+            }
+
+            modal.classList.remove('active');
+            renderBlogs(blogsData);
+        }
+
+        window.deleteBlog = (id) => {
+            if(confirm("Bạn có chắc muốn xóa bài viết này?")) {
+                blogsData = blogsData.filter(b => b.id !== id);
+                renderBlogs(blogsData);
+            }
+        }
+
+        window.editBlog = (id) => {
+            const blog = blogsData.find(b => b.id === id);
+            if(blog) {
+                editingId = id;
+                document.getElementById('modalTitle').innerText = "Chỉnh Sửa Bài Viết";
+                document.getElementById('inpTitle').value = blog.title;
+                document.getElementById('inpAuthor').value = blog.author;
+                document.getElementById('inpDate').value = blog.published_at;
+                document.getElementById('inpImage').value = blog.image;
+                document.getElementById('inpExcerpt').value = blog.excerpt;
+                document.getElementById('inpStatus').value = blog.status;
+                // Note: Content field is not in mock data for list view but simulated here
+                modal.classList.add('active');
+            }
+        }
+
+        // --- 5. GLOBAL UI INIT ---
+        const menuBar = document.querySelector('#content nav .bx.bx-menu');
+        const sidebar = document.getElementById('sidebar');
+        if(menuBar) menuBar.addEventListener('click', () => sidebar.classList.toggle('hide'));
+
+        const switchMode = document.getElementById('switch-mode');
+        if(switchMode) {
+            switchMode.addEventListener('change', function () {
+                document.body.classList.toggle('dark', this.checked);
+            });
+        }
+
+        // Initialize
+        renderBlogs(blogsData);
+
+    </script>
+
+</body>
+</html>

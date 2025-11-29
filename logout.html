@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    <title>Đăng Xuất - PetCare</title>
+    <style>
+        body {
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #F9F9F9;
+            font-family: 'Lato', sans-serif;
+            text-align: center;
+        }
+        .logout-card {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+            max-width: 400px;
+            width: 90%;
+        }
+        .icon-box {
+            width: 80px;
+            height: 80px;
+            background: #E8F0FE;
+            color: #3C91E6;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            margin: 0 auto 20px;
+        }
+        h2 { margin-bottom: 10px; color: #342E37; }
+        p { color: #AAAAAA; margin-bottom: 30px; }
+        .btn {
+            display: inline-block;
+            padding: 12px 30px;
+            background: #3C91E6;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: .3s;
+        }
+        .btn:hover { background: #2575c0; }
+    </style>
+</head>
+<body>
+
+    <div class="logout-card">
+        <div class="icon-box">
+            <i class='bx bx-log-out'></i>
+        </div>
+        <h2>Đã Đăng Xuất</h2>
+        <p>Bạn đã đăng xuất thành công khỏi hệ thống.<br>Đang chuyển hướng về trang đăng nhập...</p>
+        <a href="login.html" class="btn">Đăng nhập lại ngay</a>
+    </div>
+
+    <script>
+        // Xóa dữ liệu phiên làm việc (Demo)
+        localStorage.removeItem('isLoggedIn');
+        
+        // Tự động chuyển hướng sau 3 giây
+        setTimeout(() => {
+            window.location.href = 'login.html';
+        }, 3000);
+    </script>
+</body>
+</html>

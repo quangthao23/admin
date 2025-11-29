@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    <link rel="stylesheet" href="css/style.css">
+    <title>Quản Lý Tài Khoản - PetCare Admin</title>
+    <style>
+        /* CSS riêng cho Avatar trong bảng */
+        .img-cell {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .img-cell img {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 1px solid #eee;
+        }
+        .user-role {
+            font-size: 12px;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 10px;
+        }
+        .user-role.doctor { background: #E8F0FE; color: #1967D2; } /* Xanh dương */
+        .user-role.customer { background: #E6F4EA; color: #137333; } /* Xanh lá */
+        .user-role.admin { background: #FCE8E6; color: #C5221F; } /* Đỏ */
+    </style>
+</head>
+<body>
+
+<section id="sidebar">
+    <a href="index.html" class="brand">
+        <i class='bx bxs-dog'></i>
+        <span class="text">PETCARE ADMIN</span>
+    </a>
+    <ul class="side-menu top">
+        <li><a href="index.html"><i class='bx bxs-dashboard'></i><span class="text">Dashboard</span></a></li>
+        <li><a href="services.html"><i class='bx bxs-briefcase-alt-2'></i><span class="text">Dịch Vụ</span></a></li>
+        <li><a href="doctors.html"><i class='bx bxs-user-voice'></i><span class="text">Bác Sĩ</span></a></li>
+        <li><a href="appointments.html"><i class='bx bxs-calendar'></i><span class="text">Lịch Hẹn</span></a></li>
+        <li><a href="customers.html"><i class='bx bxs-group'></i><span class="text">Khách Hàng</span></a></li>
+        <li><a href="blogs.html"><i class='bx bxs-book-content'></i><span class="text">Blogs</span></a></li>
+        <li><a href="schedule.html"><i class='bx bxs-time'></i><span class="text">Lịch Làm Việc</span></a></li>
+        <li class="active"><a href="AccountManagement.html"><i class='bx bxs-user-account'></i><span class="text">Quản Lý Tài Khoản</span></a></li>
+    </ul>
+    <ul class="side-menu">
+        <li><a href="logout.html" class="logout"><i class='bx bxs-log-out-circle'></i><span class="text">Đăng Xuất</span></a></li>
+    </ul>
+</section>
+
+<section id="content">
+    <nav>
+        <i class='bx bx-menu'></i>
+        <a href="#" class="nav-link">Quản Lý Tài Khoản Hệ Thống</a>
+        <form action="#">
+            <div class="form-input">
+                <input type="search" id="searchInput" placeholder="Tìm kiếm tài khoản...">
+                <button type="submit" class="search-btn"><i class='bx bx-search'></i></button>
+            </div>
+        </form>
+        <input type="checkbox" id="switch-mode" hidden>
+        <a href="#" class="profile">
+            <img src="img/bs1.jpg" alt="Admin">
+        </a>
+    </nav>
+
+    <main>
+        <div class="head-title">
+            <div class="left">
+                <h1>Danh Sách Tài Khoản</h1>
+                <ul class="breadcrumb">
+                    <li><a href="index.html">Dashboard</a></li>
+                    <li><i class='bx bx-chevron-right'></i></li>
+                    <li><a class="active" href="#">Tài Khoản</a></li>
+                </ul>
+            </div>
+            <button class="btn-download" onclick="openModal()">
+                <i class='bx bx-plus'></i>
+                <span class="text">Thêm Tài Khoản</span>
+            </button>
+        </div>
+
+        <div class="table-data" style="margin-top: 20px; background: transparent; padding: 0; box-shadow: none;">
+            <div class="order" style="display: flex; gap: 10px; background: transparent; padding: 0; box-shadow: none;">
+                <select id="filterRole" style="padding: 10px; border-radius: 10px; border: none; outline: none;">
+                    <option value="">Tất cả vai trò</option>
+                    <option value="admin">Quản trị viên (Admin)</option>
+                    <option value="doctor">Bác sĩ (Staff)</option>
+                    <option value="customer">Khách hàng (User)</option>
+                </select>
+                <select id="filterStatus" style="padding: 10px; border-radius: 10px; border: none; outline: none;">
+                    <option value="">Tất cả trạng thái</option>
+                    <option value="active">Hoạt động</option>
+                    <option value="locked">Bị khóa</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="table-data">
+            <div class="order">
+                <div class="head">
+                    <h3>Tài Khoản Hệ Thống</h3>
+                    <i class='bx bx-filter'></i>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Họ và Tên</th>
+                            <th>Username</th>
+                            <th>Email</th>
+                            <th>Vai Trò</th>
+                            <th>Trạng Thái</th>
+                            <th>Hành Động</th>
+                        </tr>
+                    </thead>
+                    <tbody id="userTableBody">
+                        </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</section>
+
+<div id="userModal" class="modal hidden" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 2000; display: none; align-items: center; justify-content: center;">
+    <div class="modal-content" style="background: var(--light); padding: 24px; border-radius: 20px; width: 500px; max-width: 90%;">
+        <div class="modal-header" style="display: flex; justify-content: space-between; margin-bottom: 20px;">
+            <h3 id="modalTitle">Thêm Tài Khoản</h3>
+            <span onclick="closeModal()" style="cursor: pointer; font-size: 24px;">&times;</span>
+        </div>
+        
+        <form id="userForm">
+            <input type="hidden" id="editId">
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px;">
+                <div>
+                    <label style="font-size: 13px; font-weight: 500;">Họ và Tên <span style="color:red">*</span></label>
+                    <input type="text" id="fullname" required style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #ddd; margin-top: 5px;">
+                </div>
+                <div>
+                    <label style="font-size: 13px; font-weight: 500;">Username <span style="color:red">*</span></label>
+                    <input type="text" id="username" required style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #ddd; margin-top: 5px;">
+                </div>
+            </div>
+
+            <div style="margin-bottom: 15px;">
+                <label style="font-size: 13px; font-weight: 500;">Email <span style="color:red">*</span></label>
+                <input type="email" id="email" required style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #ddd; margin-top: 5px;">
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px;">
+                <div>
+                    <label style="font-size: 13px; font-weight: 500;">Số điện thoại</label>
+                    <input type="text" id="phone" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #ddd; margin-top: 5px;">
+                </div>
+                <div>
+                    <label style="font-size: 13px; font-weight: 500;">Vai trò</label>
+                    <select id="role" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #ddd; margin-top: 5px;">
+                        <option value="doctor">Bác sĩ</option>
+                        <option value="customer">Khách hàng</option>
+                        <option value="admin">Admin</option>
+                    </select>
+                </div>
+            </div>
+
+            <div style="margin-bottom: 15px;">
+                <label style="font-size: 13px; font-weight: 500;">Mật khẩu (Để trống nếu không đổi)</label>
+                <input type="password" id="password" placeholder="Nhập mật khẩu mới..." style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #ddd; margin-top: 5px;">
+            </div>
+
+            <div style="margin-bottom: 20px;">
+                <label style="font-size: 13px; font-weight: 500;">Ảnh đại diện (URL)</label>
+                <input type="text" id="image" placeholder="assets/img/..." style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #ddd; margin-top: 5px;">
+            </div>
+
+            <div style="display: flex; justify-content: flex-end; gap: 10px;">
+                <button type="button" onclick="closeModal()" style="padding: 10px 20px; border: 1px solid #ddd; background: transparent; border-radius: 8px; cursor: pointer;">Hủy</button>
+                <button type="submit" style="padding: 10px 20px; border: none; background: #3C91E6; color: white; border-radius: 8px; cursor: pointer;">Lưu</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="js/script.js"></script>
+<script>
+// --- 1. Sidebar Logic ---
+const menuBar = document.querySelector('#content nav .bx.bx-menu');
+const sidebar = document.getElementById('sidebar');
+menuBar.addEventListener('click', () => sidebar.classList.toggle('hide'));
+
+const switchMode = document.getElementById('switch-mode');
+if(switchMode) switchMode.addEventListener('change', function () { document.body.classList.toggle('dark'); });
+
+// --- 2. Data Initialization (Synced with SQL) ---
+// Kết hợp dữ liệu từ bảng doctors và users
+let accounts = [
+    // Admins (Simulated)
+    { id: 99, fullname: 'Admin Master', username: 'admin', email: 'admin@petcare.vn', phone: '0909999999', role: 'admin', status: 'active', image: 'img/doctors/doctor-thao.jpg' },
+    
+    // Doctors (Từ SQL: doctors table)
+    { id: 1, fullname: 'BS. Đào Văn Duy', username: 'bsduy', email: 'duy@petcare.vn', phone: '0901000001', role: 'doctor', status: 'active', image: 'img/doctors/doctor-duy.jpg' },
+    { id: 2, fullname: 'BS. Nguyễn Diễm Thùy', username: 'bsthuy', email: 'thuy@petcare.vn', phone: '0901000002', role: 'doctor', status: 'active', image: 'img/doctors/doctor-thuy.jpg' },
+    { id: 3, fullname: 'BS. Trần Ti Na', username: 'bstina', email: 'tina@petcare.vn', phone: '0901000003', role: 'doctor', status: 'active', image: 'img/doctors/doctor-tina.jpg' },
+    { id: 4, fullname: 'BS. Phan Thành Đức Nhân', username: 'bsnhan', email: 'nhan@petcare.vn', phone: '0901000004', role: 'doctor', status: 'active', image: 'img/doctors/doctor-nhan.jpg' },
+    { id: 5, fullname: 'BS. Phạm Quang Thảo', username: 'bsthao', email: 'thao@petcare.vn', phone: '0901000005', role: 'doctor', status: 'active', image: 'img/doctors/doctor-thao.jpg' },
+
+];
+
+// --- 3. Render Table Function ---
+const tableBody = document.getElementById('userTableBody');
+
+function renderTable(data = accounts) {
+    tableBody.innerHTML = '';
+    
+    data.forEach(acc => {
+        // Map role to display text
+        let roleLabel = '';
+        if(acc.role === 'admin') roleLabel = '<span class="user-role admin">Admin</span>';
+        else if(acc.role === 'doctor') roleLabel = '<span class="user-role doctor">Bác Sĩ</span>';
+        else roleLabel = '<span class="user-role customer">Khách Hàng</span>';
+
+        // Map status to class (using standard styles from style.css)
+        // active -> status completed (green)
+        // locked -> status pending/cancelled (red/orange)
+        let statusLabel = '';
+        if(acc.status === 'active') statusLabel = '<span class="status completed">Hoạt động</span>';
+        else statusLabel = '<span class="status pending" style="background: #DB504A;">Bị khóa</span>';
+
+        let lockIcon = acc.status === 'active' ? 'bx-lock-open-alt' : 'bx-lock-alt';
+        let lockTitle = acc.status === 'active' ? 'Khóa tài khoản' : 'Mở khóa';
+
+        const row = `
+            <tr>
+                <td>
+                    <div class="img-cell">
+                        <img src="${acc.image}" onerror="this.src='img/people.png'">
+                        <p>${acc.fullname}</p>
+                    </div>
+                </td>
+                <td>${acc.username}</td>
+                <td>${acc.email}</td>
+                <td>${roleLabel}</td>
+                <td>${statusLabel}</td>
+                <td>
+                    <button style="border:none; background:none; cursor:pointer; color: var(--blue); font-size: 18px;" onclick="editAccount(${acc.id})" title="Sửa"><i class='bx bx-edit'></i></button>
+                    <button style="border:none; background:none; cursor:pointer; color: var(--orange); font-size: 18px;" onclick="toggleLock(${acc.id})" title="${lockTitle}"><i class='bx ${lockIcon}'></i></button>
+                    <button style="border:none; background:none; cursor:pointer; color: var(--red); font-size: 18px;" onclick="deleteAccount(${acc.id})" title="Xóa"><i class='bx bx-trash'></i></button>
+                </td>
+            </tr>
+        `;
+        tableBody.innerHTML += row;
+    });
+}
+
+// --- 4. Search & Filter Logic ---
+function filterAccounts() {
+    const term = document.getElementById('searchInput').value.toLowerCase();
+    const role = document.getElementById('filterRole').value;
+    const status = document.getElementById('filterStatus').value;
+
+    const filtered = accounts.filter(acc => {
+        const matchesTerm = acc.fullname.toLowerCase().includes(term) || acc.username.toLowerCase().includes(term) || acc.email.toLowerCase().includes(term);
+        const matchesRole = role === '' || acc.role === role;
+        const matchesStatus = status === '' || acc.status === status;
+        return matchesTerm && matchesRole && matchesStatus;
+    });
+    renderTable(filtered);
+}
+
+document.getElementById('searchInput').addEventListener('input', filterAccounts);
+document.getElementById('filterRole').addEventListener('change', filterAccounts);
+document.getElementById('filterStatus').addEventListener('change', filterAccounts);
+
+// --- 5. Modal & CRUD Operations ---
+const modal = document.getElementById('userModal');
+
+function openModal() {
+    document.getElementById('userForm').reset();
+    document.getElementById('modalTitle').textContent = 'Thêm Tài Khoản Mới';
+    document.getElementById('editId').value = '';
+    document.getElementById('image').value = 'assets/img/doctors/default.jpg';
+    modal.style.display = 'flex';
+}
+
+function closeModal() {
+    modal.style.display = 'none';
+}
+
+function editAccount(id) {
+    const acc = accounts.find(a => a.id === id);
+    if(acc) {
+        document.getElementById('editId').value = acc.id;
+        document.getElementById('fullname').value = acc.fullname;
+        document.getElementById('username').value = acc.username;
+        document.getElementById('email').value = acc.email;
+        document.getElementById('phone').value = acc.phone;
+        document.getElementById('role').value = acc.role;
+        document.getElementById('image').value = acc.image;
+        document.getElementById('modalTitle').textContent = 'Chỉnh Sửa Tài Khoản';
+        modal.style.display = 'flex';
+    }
+}
+
+function toggleLock(id) {
+    const acc = accounts.find(a => a.id === id);
+    if(acc) {
+        acc.status = acc.status === 'active' ? 'locked' : 'active';
+        filterAccounts();
+    }
+}
+
+function deleteAccount(id) {
+    if(confirm('Bạn có chắc chắn muốn xóa tài khoản này? Hành động này không thể hoàn tác.')) {
+        accounts = accounts.filter(a => a.id !== id);
+        filterAccounts();
+    }
+}
+
+// Form Submit
+document.getElementById('userForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const id = document.getElementById('editId').value;
+    const fullname = document.getElementById('fullname').value;
+    const username = document.getElementById('username').value;
+    const email = document.getElementById('email').value;
+    const phone = document.getElementById('phone').value;
+    const role = document.getElementById('role').value;
+    const image = document.getElementById('image').value;
+    // Password handling would be hashed in backend
+
+    if(id) {
+        // Edit
+        const acc = accounts.find(a => a.id == id);
+        if(acc) {
+            acc.fullname = fullname;
+            acc.username = username;
+            acc.email = email;
+            acc.phone = phone;
+            acc.role = role;
+            acc.image = image;
+        }
+    } else {
+        // Add
+        const newId = accounts.length > 0 ? Math.max(...accounts.map(a => a.id)) + 1 : 1;
+        accounts.push({
+            id: newId,
+            fullname, username, email, phone, role, image,
+            status: 'active'
+        });
+    }
+    closeModal();
+    filterAccounts();
+});
+
+// Init
+document.addEventListener('DOMContentLoaded', () => {
+    renderTable();
+    console.log("Account Management Loaded");
+});
+</script>
+</body>
+</html>

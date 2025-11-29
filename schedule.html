@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    <link rel="stylesheet" href="css/style.css">
+    <title>Phân Ca Làm Việc - PetCare</title>
+    <style>
+        /* --- STYLE RIÊNG CHO ROSTER VIEW --- */
+        
+        /* Thanh điều khiển tuần */
+        .roster-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--light);
+            padding: 20px;
+            border-radius: 20px 20px 0 0;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .week-selector {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .week-selector button {
+            background: var(--grey);
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .week-selector button:hover {
+            background: var(--blue);
+            color: #fff;
+        }
+        .week-display {
+            text-align: center;
+        }
+        .week-display h3 { font-size: 18px; margin-bottom: 2px; }
+        .week-display span { font-size: 13px; color: var(--dark-grey); }
+
+        /* Bảng phân ca (Roster Table) */
+        .roster-container {
+            background: var(--light);
+            border-radius: 0 0 20px 20px;
+            padding: 20px;
+            overflow-x: auto; /* Cho phép cuộn ngang nếu bảng quá rộng */
+        }
+
+        .roster-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            min-width: 1000px; /* Đảm bảo bảng không bị co quá nhỏ */
+        }
+
+        .roster-table th {
+            text-align: left;
+            padding: 15px;
+            color: var(--dark);
+            font-size: 14px;
+            border-bottom: 2px solid #f1f1f1;
+        }
+
+        .roster-table td {
+            padding: 15px;
+            border-bottom: 1px solid #f9f9f9;
+            vertical-align: top;
+        }
+
+        /* Cột nhân viên (Sticky bên trái) */
+        .staff-col {
+            position: sticky;
+            left: 0;
+            background: var(--light);
+            z-index: 10;
+            border-right: 1px solid #f1f1f1;
+            width: 250px;
+        }
+
+        .staff-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .staff-profile img {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .staff-info h4 { font-size: 14px; color: var(--dark); margin-bottom: 2px; }
+        .staff-info span { font-size: 12px; color: var(--dark-grey); }
+
+        /* Các ô ca làm việc (Shift Pills) */
+        .shift-pill {
+            display: block;
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-bottom: 5px;
+            cursor: pointer;
+            transition: 0.2s;
+            position: relative;
+        }
+        
+        .shift-pill:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        /* Màu sắc phân ca */
+        .pill-morning {
+            background: rgba(255, 159, 67, 0.15);
+            color: #ff9f43;
+            border-left: 3px solid #ff9f43;
+        }
+
+        .pill-afternoon {
+            background: rgba(46, 204, 113, 0.15);
+            color: #2ecc71;
+            border-left: 3px solid #2ecc71;
+        }
+
+        .pill-evening {
+            background: rgba(52, 152, 219, 0.15);
+            color: #3498db;
+            border-left: 3px solid #3498db;
+        }
+
+        .add-shift-slot {
+            width: 100%;
+            height: 100%;
+            min-height: 40px;
+            border: 1px dashed #eee;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ccc;
+            cursor: pointer;
+            opacity: 0;
+            transition: 0.2s;
+        }
+
+        .roster-table td:hover .add-shift-slot {
+            opacity: 1;
+        }
+        .add-shift-slot:hover {
+            background: #f9f9f9;
+            color: var(--blue);
+            border-color: var(--blue);
+        }
+
+        /* Today highlight */
+        th.today, td.today {
+            background-color: rgba(60, 145, 230, 0.03);
+        }
+    </style>
+</head>
+<body>
+
+<section id="sidebar">
+    <a href="index.html" class="brand">
+        <i class='bx bxs-dog'></i>
+        <span class="text">PETCARE ADMIN</span>
+    </a>
+    <ul class="side-menu top">
+        <li><a href="index.html"><i class='bx bxs-dashboard'></i><span class="text">Dashboard</span></a></li>
+        <li><a href="services.html"><i class='bx bxs-briefcase-alt-2'></i><span class="text">Dịch Vụ</span></a></li>
+        <li><a href="doctors.html"><i class='bx bxs-user-voice'></i><span class="text">Bác Sĩ</span></a></li>
+        <li><a href="appointments.html"><i class='bx bxs-calendar'></i><span class="text">Lịch Hẹn</span></a></li>
+        <li><a href="customers.html"><i class='bx bxs-group'></i><span class="text">Khách Hàng</span></a></li>
+        <li><a href="blogs.html"><i class='bx bxs-book-content'></i><span class="text">Blogs</span></a></li>
+        <li class="active"><a href="schedule.html"><i class='bx bxs-time'></i><span class="text">Lịch Làm Việc</span></a></li>
+        <li><a href="AccountManagement.html"><i class='bx bxs-user-account'></i><span class="text">Quản Lý Tài Khoản</span></a></li>
+    </ul>
+	<ul class="side-menu">
+            <li><a href="logout.html" class="logout"><i class='bx bxs-log-out-circle'></i><span class="text">Đăng Xuất</span></a></li>
+        </ul>
+</section>
+
+<section id="content">
+    <nav>
+        <i class='bx bx-menu'></i>
+        <a class="nav-link">Quản Lý Ca Trực</a>
+        <form action="#"><div class="form-input"><input type="search" placeholder="Tìm kiếm..."><button type="submit" class="search-btn"><i class='bx bx-search'></i></button></div></form>
+        <input type="checkbox" id="switch-mode" hidden>
+        <a href="#" class="profile"><img src="img/bs1.jpg" alt="Admin"></a>
+    </nav>
+
+    <main>
+        <div class="head-title">
+            <div class="left">
+                <h1>Phân Ca Trực Tuần</h1>
+                <ul class="breadcrumb">
+                    <li><a href="#">Dashboard</a></li>
+                    <li><i class='bx bx-chevron-right'></i></li>
+                    <li><a class="active" href="#">Phân Ca</a></li>
+                </ul>
+            </div>
+            <button class="btn-download" onclick="openModal()">
+                <i class='bx bx-plus'></i>
+                <span class="text">Thêm Ca Làm</span>
+            </button>
+        </div>
+
+        <div style="margin-top: 24px;">
+            <div class="roster-header">
+                <div class="week-selector">
+                    <button id="prevWeek"><i class='bx bx-chevron-left'></i></button>
+                    <div class="week-display">
+                        <h3 id="weekRangeText">24 Nov - 30 Nov, 2025</h3>
+                        <span id="weekNumberText">Tuần 48</span>
+                    </div>
+                    <button id="nextWeek"><i class='bx bx-chevron-right'></i></button>
+                </div>
+                
+                <div class="filter-group">
+                    <select style="padding: 10px; border-radius: 10px; border: 1px solid #ddd; outline: none;">
+                        <option value="all">Tất cả khoa</option>
+                        <option value="noi">Nội khoa</option>
+                        <option value="ngoai">Ngoại khoa</option>
+                        <option value="spa">Spa & Grooming</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="roster-container">
+                <table class="roster-table">
+                    <thead>
+                        <tr id="tableHeaderRow">
+                            <th class="staff-col">Nhân Viên</th>
+                            </tr>
+                    </thead>
+                    <tbody id="rosterBody">
+                        </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</section>
+
+<div id="scheduleModal" class="modal hidden" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 2000; display: none; align-items: center; justify-content: center;">
+    <div class="modal-content" style="background: var(--light); padding: 24px; border-radius: 20px; width: 450px;">
+        <div class="modal-header" style="display: flex; justify-content: space-between; margin-bottom: 20px;">
+            <h3>Thêm Ca Làm Việc</h3>
+            <span onclick="closeModal()" style="cursor: pointer; font-size: 24px;">&times;</span>
+        </div>
+        <form id="scheduleForm">
+            <div class="form-group" style="margin-bottom: 15px;">
+                <label style="font-weight: 500;">Nhân viên</label>
+                <select id="staffSelect" required style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #ddd; margin-top: 5px;">
+                    <option value="1">BS. Đào Văn Duy</option>
+                    <option value="2">BS. Nguyễn Diễm Thùy</option>
+                    <option value="3">BS. Trần Ti Na</option>
+                    <option value="4">BS. Phan Thành Đức Nhân</option>
+                    <option value="5">BS. Phạm Quang Thảo</option>
+                </select>
+            </div>
+            <div class="form-group" style="margin-bottom: 15px;">
+                <label style="font-weight: 500;">Ngày</label>
+                <input type="date" id="workDate" required style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #ddd; margin-top: 5px;">
+            </div>
+            <div class="form-group" style="margin-bottom: 15px;">
+                <label style="font-weight: 500;">Ca trực</label>
+                <div style="display: flex; gap: 10px; margin-top: 5px;">
+                    <label style="background: #fdf2e9; padding: 8px 15px; border-radius: 8px; cursor: pointer; border: 1px solid #f39c12;">
+                        <input type="radio" name="shift" value="morning" checked> Sáng
+                    </label>
+                    <label style="background: #eafaf1; padding: 8px 15px; border-radius: 8px; cursor: pointer; border: 1px solid #2ecc71;">
+                        <input type="radio" name="shift" value="afternoon"> Chiều
+                    </label>
+                    <label style="background: #ebf5fb; padding: 8px 15px; border-radius: 8px; cursor: pointer; border: 1px solid #3498db;">
+                        <input type="radio" name="shift" value="evening"> Tối
+                    </label>
+                </div>
+            </div>
+            <button type="submit" style="width: 100%; padding: 12px; background: #3C91E6; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600;">Lưu</button>
+        </form>
+    </div>
+</div>
+
+<script src="js/script.js"></script>
+<script>
+// --- Sidebar & Dark Mode Logic (Giữ nguyên) ---
+const menuBar = document.querySelector('#content nav .bx.bx-menu');
+const sidebar = document.getElementById('sidebar');
+menuBar.addEventListener('click', () => sidebar.classList.toggle('hide'));
+const switchMode = document.getElementById('switch-mode');
+if(switchMode) switchMode.addEventListener('change', function () { document.body.classList.toggle('dark'); });
+
+// --- DATA ---
+// Danh sách nhân viên (Giả lập DB)
+const staffList = [
+    { id: 1, name: 'BS. Đào Văn Duy', role: 'Nội khoa', img: 'img/doctors/doctor-duy.jpg' },
+    { id: 2, name: 'BS. Nguyễn Diễm Thùy', role: 'Tiêm phòng', img: 'img/doctors/doctor-thuy.jpg' },
+    { id: 3, name: 'BS. Trần Ti Na', role: 'Xét nghiệm', img: 'img/doctors/doctor-tina.jpg' },
+    { id: 4, name: 'BS. Phan Thành Đức Nhân', role: 'CĐHA', img: 'img/doctors/doctor-nhan.jpg' },
+    { id: 5, name: 'BS. Phạm Quang Thảo', role: 'Ngoại khoa', img: 'img/doctors/doctor-thao.jpg' }
+];
+
+// Lịch làm việc (Key: staffId_YYYY-MM-DD, Value: Array of shifts)
+const schedules = {
+    '1_2025-11-24': ['morning', 'afternoon'], // BS Duy làm cả ngày T2
+    '1_2025-11-26': ['morning'],
+    '2_2025-11-24': ['afternoon'],
+    '2_2025-11-25': ['morning', 'afternoon'],
+    '3_2025-11-25': ['evening'],
+    '4_2025-11-27': ['morning'],
+    '5_2025-11-28': ['morning', 'evening']
+};
+
+let currentWeekStart = getMonday(new Date()); // Bắt đầu từ thứ 2 tuần này
+
+function getMonday(d) {
+    d = new Date(d);
+    var day = d.getDay(),
+        diff = d.getDate() - day + (day == 0 ? -6 : 1); 
+    return new Date(d.setDate(diff));
+}
+
+function formatDate(date) {
+    return date.toISOString().split('T')[0];
+}
+
+function renderRoster() {
+    // 1. Render Header (Các ngày trong tuần)
+    const headerRow = document.getElementById('tableHeaderRow');
+    // Giữ lại cột đầu tiên (Nhân viên)
+    headerRow.innerHTML = '<th class="staff-col">Nhân Viên</th>';
+    
+    const weekDates = [];
+    const todayStr = formatDate(new Date());
+
+    for (let i = 0; i < 7; i++) {
+        const day = new Date(currentWeekStart);
+        day.setDate(day.getDate() + i);
+        const dateStr = formatDate(day);
+        weekDates.push(dateStr);
+        
+        const dayName = ['CN', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'][day.getDay()];
+        const isToday = dateStr === todayStr ? 'today' : '';
+        
+        headerRow.innerHTML += `
+            <th class="${isToday}">
+                <div style="text-align: center;">
+                    <div style="font-size: 12px; color: #888;">${dayName}</div>
+                    <div style="font-size: 16px; font-weight: bold;">${day.getDate()}</div>
+                </div>
+            </th>
+        `;
+    }
+
+    // Update Header Text
+    const endDate = new Date(currentWeekStart);
+    endDate.setDate(endDate.getDate() + 6);
+    document.getElementById('weekRangeText').innerText = 
+        `${currentWeekStart.getDate()}/${currentWeekStart.getMonth()+1} - ${endDate.getDate()}/${endDate.getMonth()+1}, ${endDate.getFullYear()}`;
+
+    // 2. Render Body (Dòng nhân viên và ô ca làm)
+    const tbody = document.getElementById('rosterBody');
+    tbody.innerHTML = '';
+
+    staffList.forEach(staff => {
+        let rowHTML = `
+            <tr>
+                <td class="staff-col">
+                    <div class="staff-profile">
+                        <img src="${staff.img}" onerror="this.src='img/bs1.jpg'">
+                        <div class="staff-info">
+                            <h4>${staff.name}</h4>
+                            <span>${staff.role}</span>
+                        </div>
+                    </div>
+                </td>
+        `;
+
+        weekDates.forEach(dateStr => {
+            const key = `${staff.id}_${dateStr}`;
+            const shifts = schedules[key] || [];
+            const isToday = dateStr === todayStr ? 'today' : '';
+
+            let cellContent = '';
+            
+            // Sắp xếp ca: Sáng -> Chiều -> Tối
+            const sortOrder = { 'morning': 1, 'afternoon': 2, 'evening': 3 };
+            shifts.sort((a, b) => sortOrder[a] - sortOrder[b]);
+
+            shifts.forEach(shift => {
+                let shiftName = shift === 'morning' ? '08:00 - 12:00' : (shift === 'afternoon' ? '13:00 - 17:00' : '18:00 - 21:00');
+                let shiftClass = `pill-${shift}`;
+                cellContent += `<span class="shift-pill ${shiftClass}">${shiftName}</span>`;
+            });
+
+            // Nút thêm nhanh (+)
+            cellContent += `<div class="add-shift-slot" onclick="quickAdd('${staff.id}', '${dateStr}')">+</div>`;
+
+            rowHTML += `<td class="${isToday}">${cellContent}</td>`;
+        });
+
+        rowHTML += `</tr>`;
+        tbody.innerHTML += rowHTML;
+    });
+}
+
+// --- Navigation Logic ---
+document.getElementById('prevWeek').addEventListener('click', () => {
+    currentWeekStart.setDate(currentWeekStart.getDate() - 7);
+    renderRoster();
+});
+document.getElementById('nextWeek').addEventListener('click', () => {
+    currentWeekStart.setDate(currentWeekStart.getDate() + 7);
+    renderRoster();
+});
+
+// --- Modal Logic ---
+const modal = document.getElementById('scheduleModal');
+function openModal() { modal.style.display = 'flex'; }
+function closeModal() { modal.style.display = 'none'; }
+function quickAdd(staffId, dateStr) {
+    document.getElementById('staffSelect').value = staffId;
+    document.getElementById('workDate').value = dateStr;
+    openModal();
+}
+
+// --- Form Submit ---
+document.getElementById('scheduleForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const staffId = document.getElementById('staffSelect').value;
+    const date = document.getElementById('workDate').value;
+    const shift = document.querySelector('input[name="shift"]:checked').value;
+
+    const key = `${staffId}_${date}`;
+    if (!schedules[key]) schedules[key] = [];
+    
+    if (!schedules[key].includes(shift)) {
+        schedules[key].push(shift);
+    } else {
+        alert('Nhân viên này đã có ca làm việc này rồi!');
+        return;
+    }
+
+    closeModal();
+    renderRoster();
+});
+
+// Init
+document.addEventListener('DOMContentLoaded', renderRoster);
+</script>
+</body>
+</html>
